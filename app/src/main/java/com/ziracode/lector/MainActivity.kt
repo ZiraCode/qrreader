@@ -354,9 +354,11 @@ class MainActivity : AppCompatActivity() {
         cameraExecutor.execute {
             val texto = try {
                 decodificarBitmap(uri)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Log.w(TAG, "Error al leer la imagen de la galería", e)
                 null
             }
+            Log.d(TAG, "imagen de galería: decodificado=" + (texto != null))
             runOnUiThread {
                 if (texto != null) {
                     procesarResultado(texto)
@@ -370,18 +372,32 @@ class MainActivity : AppCompatActivity() {
     private fun decodificarBitmap(uri: Uri): String? {
         // Primera pasada: solo para conocer el tamaño y muestrear si es enorme.
         val soloTamano = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        contentResolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, soloTamano)
-        } ?: return null
+        val primerFlujo = contentResolver.openInputStream(uri)
+        if (primerFlujo == null) {
+            Log.w(TAG, "no se pudo abrir la imagen (permiso o flujo)")
+            return null
+        }
+        primerFlujo.use { BitmapFactory.decodeStream(it, null, soloTamano) }
+        Log.d(TAG, "imagen: ${soloTamano.outWidth}x${soloTamano.outHeight}")
         if (soloTamano.outWidth <= 0 || soloTamano.outHeight <= 0) return null
 
         var muestra = 1
         while (maxOf(soloTamano.outWidth, soloTamano.outHeight) / muestra > 2048) muestra *= 2
 
         val opciones = BitmapFactory.Options().apply { inSampleSize = muestra }
-        val bitmap = contentResolver.openInputStream(uri)?.use {
+        val segundoFlujo = contentResolver.openInputStream(uri)
+        if (segundoFlujo == null) {
+            Log.w(TAG, "no se pudo reabrir la imagen (permiso o flujo)")
+            return null
+        }
+        val bitmap = segundoFlujo.use {
             BitmapFactory.decodeStream(it, null, opciones)
-        } ?: return null
+        }
+        if (bitmap == null) {
+            Log.w(TAG, "el mapa de bits no se pudo decodificar")
+            return null
+        }
+        Log.d(TAG, "mapa de bits: ${bitmap.width}x${bitmap.height}")
 
         return decodificar(bitmap)
     }
