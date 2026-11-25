@@ -11,54 +11,6 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no" />
 
-    <TextView
-        android:id="@+id/hintText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="24dp"
-        android:background="#AA000000"
-        android:paddingStart="16dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="8dp"
-        android:text="@string/hint_aim"
-        android:textColor="@android:color/white"
-        android:textSize="16sp" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/buttonTorch"
-        style="@style/Widget.Material3.Button.IconButton.Filled"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="top|end"
-        android:layout_margin="16dp"
-        android:contentDescription="@string/torch_on"
-        android:visibility="gone"
-        app:icon="@drawable/ic_torch" />
-
-    <!-- Historial de códigos leídos -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/buttonHistory"
-        style="@style/Widget.Material3.Button.IconButton.Filled"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="top|start"
-        android:layout_margin="16dp"
-        android:contentDescription="@string/historial"
-        app:icon="@drawable/ic_historial" />
-
-    <!-- Escanear un QR desde una imagen de la galería -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/buttonGallery"
-        style="@style/Widget.Material3.Button.IconButton.Filled"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="bottom|start"
-        android:layout_margin="16dp"
-        android:contentDescription="@string/escanear_imagen"
-        app:icon="@drawable/ic_galeria" />
-
     <!-- Panel que explica el permiso de cámara (visible solo si falta el permiso) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/permissionPanel"
@@ -69,6 +21,7 @@
         app:cardCornerRadius="20dp">
 
         <LinearLayout
+            android:id="@+id/permisoContenido"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
@@ -125,6 +78,89 @@
                 android:textSize="13sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
+
+    <!-- Controles inferiores: linterna, guía e "isla" de botones.
+         Se colocan respetando las barras del sistema (se ajustan por código). -->
+    <LinearLayout
+        android:id="@+id/contenedorInferior"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingBottom="10dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonTorch"
+            style="@style/Widget.Material3.Button.IconButton.Filled"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginBottom="12dp"
+            android:contentDescription="@string/torch_on"
+            android:visibility="gone"
+            app:icon="@drawable/ic_torch" />
+
+        <TextView
+            android:id="@+id/hintText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:background="#AA000000"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:text="@string/hint_aim"
+            android:textColor="@android:color/white"
+            android:textSize="16sp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/isla"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="36dp"
+            app:cardElevation="8dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="10dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonHistory"
+                    style="@style/Widget.Material3.Button.IconButton"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:contentDescription="@string/historial"
+                    app:icon="@drawable/ic_historial"
+                    app:iconSize="26dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonScan"
+                    style="@style/Widget.Material3.Button.IconButton.Filled"
+                    android:layout_width="68dp"
+                    android:layout_height="68dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp"
+                    android:contentDescription="@string/escanear"
+                    app:icon="@drawable/ic_scan"
+                    app:iconSize="34dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonGallery"
+                    style="@style/Widget.Material3.Button.IconButton"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:contentDescription="@string/escanear_imagen"
+                    app:icon="@drawable/ic_galeria"
+                    app:iconSize="26dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
 
     <!-- Panel con el resultado del escaneo -->
     <com.google.android.material.card.MaterialCardView
@@ -194,10 +230,10 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonScanAnother"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/scan_another" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

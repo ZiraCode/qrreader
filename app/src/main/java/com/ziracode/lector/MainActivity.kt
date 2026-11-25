@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -16,9 +17,11 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
+import android.util.Log
 import android.util.Size
 import android.view.ScaleGestureDetector
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,7 +34,10 @@ import androidx.camera.core.Preview
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.MultiFormatReader
@@ -41,6 +47,8 @@ import com.google.zxing.common.HybridBinarizer
 import com.ziracode.lector.databinding.ActivityMainBinding
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+
+private const val TAG = "LectorPrincipal"
 
 /**
  * Pantalla única: cámara en directo + lectura de códigos QR con ZXing.
@@ -58,7 +66,7 @@ class MainActivity : AppCompatActivity() {
     private var camera: Camera? = null
     private var currentResult: String? = null
     private var torchOn = false
-    private var zoom = 1f
+    private var zoomLineal = 0f
     private var toneGenerator: ToneGenerator? = null
 
     private val permissionLauncher =
@@ -90,15 +98,47 @@ class MainActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         cameraExecutor = Executors.newSingleThreadExecutor()
 
-        // Zoom con gesto de pellizco sobre la vista de la cámara.
+        // Vista previa en modo "textura": permite capturar el fotograma
+        // visible para el escaneo manual (botón central). En una vista de
+        // cámara simple el coste es imperceptible.
+        binding.previewView.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+
+        // Con pantallas "de borde a borde", los controles no deben caer bajo las
+        // barras del sistema (estado, navegación, gestos). Se ajustan aquí.
+        val densidad = resources.displayMetrics.density
+        ViewCompat.setOnApplyWindowInsetsListener(binding.contenedorInferior) { v, insets ->
+            val barras = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(0, 0, 0, barras.bottom + (10 * densidad).toInt())
+            insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.resultPanel) { v, insets ->
+            val barras = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val lp = v.layoutParams as FrameLayout.LayoutParams
+            lp.bottomMargin = barras.bottom + (16 * densidad).toInt()
+            v.layoutParams = lp
+            insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.permisoContenido) { v, insets ->
+            val barras = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val base = (24 * densidad).toInt()
+            v.setPadding(base, base + barras.top, base, base + barras.bottom)
+            insets
+        }
+
+        // Zoom con gesto de pellizco: zoom lineal (0..1) y amortiguado,
+        // mucho más suave que aplicar el factor del pellizco directamente.
         detectorZoom = ScaleGestureDetector(
             this,
             object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
                 override fun onScale(detector: ScaleGestureDetector): Boolean {
                     val camara = camera ?: return false
-                    val maximo = camara.cameraInfo.zoomState.value?.maxZoomRatio ?: 1f
-                    zoom = (zoom * detector.scaleFactor).coerceIn(1f, maximo)
-                    camara.cameraControl.setZoomRatio(zoom)
+                    zoomLineal =
+                        (zoomLineal + (detector.scaleFactor - 1f) * 0.7f).coerceIn(0f, 1f)
+                    camara.cameraControl.setLinearZoom(zoomLineal)
                     return true
                 }
             }
@@ -125,6 +165,7 @@ class MainActivity : AppCompatActivity() {
                     .build()
             )
         }
+        binding.buttonScan.setOnClickListener { capturarYAnalizar() }
 
         if (hasCameraPermission()) startCamera() else askPermission()
     }
@@ -153,8 +194,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPermissionPanel() {
         binding.permissionPanel.isVisible = true
-        binding.hintText.isVisible = false
-        binding.buttonTorch.isVisible = false
+        binding.contenedorInferior.isVisible = false
     }
 
     private fun openAppSettings() {
@@ -210,10 +250,11 @@ class MainActivity : AppCompatActivity() {
             this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis
         )
         torchOn = false
-        zoom = 1f
+        zoomLineal = 0f
+        camera?.cameraControl?.setLinearZoom(0f)
+        binding.contenedorInferior.isVisible = true
         binding.buttonTorch.contentDescription = getString(R.string.torch_on)
         binding.buttonTorch.isVisible = camera?.cameraInfo?.hasFlashUnit() == true
-        binding.buttonGallery.isVisible = true
         binding.hintText.isVisible = true
     }
 
@@ -249,9 +290,7 @@ class MainActivity : AppCompatActivity() {
         val isUrl = text.startsWith("http://", ignoreCase = true) ||
             text.startsWith("https://", ignoreCase = true)
         binding.buttonOpen.isVisible = isUrl
-        binding.hintText.isVisible = false
-        binding.buttonTorch.isVisible = false
-        binding.buttonGallery.isVisible = false
+        binding.contenedorInferior.isVisible = false
         binding.resultPanel.isVisible = true
         // Avisa a TalkBack de que hay un resultado nuevo.
         // (API marcada como obsoleta desde la 33, pero sigue siendo la forma
@@ -264,6 +303,45 @@ class MainActivity : AppCompatActivity() {
         currentResult = null
         binding.resultPanel.isVisible = false
         bindCamera()
+    }
+
+    // ----- Escaneo manual (botón central de la isla) -----
+
+    /**
+     * Captura el fotograma actual de la vista previa a resolución completa y
+     * busca un código QR en él. Pensado para códigos pequeños o lejanos:
+     * se amplía con los dedos y se "dispara".
+     */
+    private fun capturarYAnalizar() {
+        val captura = try {
+            binding.previewView.bitmap
+        } catch (_: Exception) {
+            null
+        }
+        Log.d(
+            TAG,
+            "captura manual: bitmap=" + (captura != null) +
+                (captura?.let { " ${it.width}x${it.height}" } ?: "")
+        )
+        if (captura == null) {
+            Toast.makeText(this, R.string.camera_error, Toast.LENGTH_SHORT).show()
+            return
+        }
+        cameraExecutor.execute {
+            val texto = try {
+                decodificar(captura)
+            } catch (_: Exception) {
+                null
+            }
+            Log.d(TAG, "captura manual: decodificado=" + (texto != null))
+            runOnUiThread {
+                if (texto != null) {
+                    procesarResultado(texto)
+                } else {
+                    Toast.makeText(this, R.string.captura_sin_codigo, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 
     // ----- Escanear una imagen de la galería -----
@@ -305,6 +383,11 @@ class MainActivity : AppCompatActivity() {
             BitmapFactory.decodeStream(it, null, opciones)
         } ?: return null
 
+        return decodificar(bitmap)
+    }
+
+    /** Busca un código QR en un mapa de bits (cámara manual o galería). */
+    private fun decodificar(bitmap: Bitmap): String? {
         val ancho = bitmap.width
         val alto = bitmap.height
         val pixeles = IntArray(ancho * alto)

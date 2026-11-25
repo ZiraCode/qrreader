@@ -16,6 +16,8 @@
 
     <!-- Resultado -->
     <string name="result_title">Código leído</string>
+    <string name="escanear">Escanear ahora</string>
+    <string name="captura_sin_codigo">No se ha detectado ningún código. Acércate o amplia con los dedos.</string>
     <string name="copy">Copiar</string>
     <string name="open">Abrir</string>
     <string name="share">Compartir</string>
