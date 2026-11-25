@@ -23,6 +23,13 @@ no necesita conexión a Internet y pesa pocos megas.
 
 Android 7.0 (API 24) o superior.
 
+## Idiomas
+
+La app se muestra en el idioma del móvil, sin configurar nada.
+Disponible en: **español, inglés (por defecto), alemán, francés, italiano,
+chino y japonés**. En Android 13 o superior se puede elegir otro idioma solo
+para esta app en los ajustes del sistema.
+
 ## Compilar
 
 ```

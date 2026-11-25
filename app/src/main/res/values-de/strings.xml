@@ -1,0 +1,47 @@
+<resources>
+    <string name="app_name">QR-Leser</string>
+
+    <!-- Scannen -->
+    <string name="hint_aim">Auf den QR-Code richten</string>
+    <string name="torch_on">Taschenlampe einschalten</string>
+    <string name="torch_off">Taschenlampe ausschalten</string>
+
+    <!-- Kameraberechtigung -->
+    <string name="permission_title">Kameraberechtigung</string>
+    <string name="permission_text">Um QR-Codes zu lesen, benötigt die App die Kamera. Das Bild wird auf Ihrem eigenen Telefon verarbeitet: Es wird nichts aufgenommen und nichts ins Internet gesendet.</string>
+    <string name="grant_permission">Kameranutzung erlauben</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="permission_denied_hint">Falls Sie die Berechtigung bereits abgelehnt haben, aktivieren Sie sie unter Einstellungen → Apps → QR-Leser → Berechtigungen.</string>
+
+    <!-- Ergebnis -->
+    <string name="result_title">Code gelesen</string>
+    <string name="escanear">Jetzt scannen</string>
+    <string name="captura_sin_codigo">Kein Code erkannt. Näher herangehen oder mit den Fingern vergrößern.</string>
+    <string name="copy">Kopieren</string>
+    <string name="open">Öffnen</string>
+    <string name="share">Teilen</string>
+    <string name="scan_another">Weiteren Code scannen</string>
+    <string name="copied">Kopiert</string>
+    <string name="clipboard_label">Gelesener QR-Code</string>
+
+    <!-- Sicherheitsdialog beim Öffnen von Links -->
+    <string name="open_dialog_title">Diesen Link öffnen?</string>
+    <string name="open_dialog_message">Sie verlassen die App und öffnen:\n\n%1$s\n\nPrüfen Sie, ob die Seite vertrauenswürdig ist.</string>
+
+    <!-- Fehler -->
+    <string name="no_app_to_open">Keine App kann dies öffnen</string>
+    <string name="camera_error">Die Kamera konnte nicht gestartet werden</string>
+    <string name="error_generic">Ein Fehler ist aufgetreten</string>
+
+    <!-- Verlauf -->
+    <string name="historial">Verlauf</string>
+    <string name="volver">Zurück</string>
+    <string name="escanear_imagen">Bild aus der Galerie scannen</string>
+    <string name="historial_vacio">Sie haben noch keinen Code gescannt</string>
+    <string name="vaciar_historial">Verlauf leeren</string>
+    <string name="vaciar_confirmar_titulo">Ganzen Verlauf löschen?</string>
+    <string name="vaciar_confirmar_mensaje">Die %1$d auf diesem Telefon gespeicherten Codes werden gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="vaciar_aceptar">Löschen</string>
+    <string name="borrar_entrada">Diesen Eintrag löschen</string>
+    <string name="imagen_sin_codigo">Kein QR-Code im Bild gefunden</string>
+</resources>

@@ -1,0 +1,47 @@
+<resources>
+    <string name="app_name">QRリーダー</string>
+
+    <!-- スキャン -->
+    <string name="hint_aim">QRコードに向けてください</string>
+    <string name="torch_on">ライトをつける</string>
+    <string name="torch_off">ライトを消す</string>
+
+    <!-- カメラの権限 -->
+    <string name="permission_title">カメラの権限</string>
+    <string name="permission_text">QRコードを読み取るには、カメラの使用が必要です。画像はお使いのスマートフォン上でのみ処理され、録画もインターネットへの送信も行われません。</string>
+    <string name="grant_permission">カメラの使用を許可</string>
+    <string name="open_settings">設定を開く</string>
+    <string name="permission_denied_hint">以前に権限を拒否した場合は、「設定 → アプリ → QRリーダー → 権限」で有効にしてください。</string>
+
+    <!-- 結果 -->
+    <string name="result_title">読み取ったコード</string>
+    <string name="escanear">今すぐスキャン</string>
+    <string name="captura_sin_codigo">コードが検出されませんでした。近づくか、指で拡大してください。</string>
+    <string name="copy">コピー</string>
+    <string name="open">開く</string>
+    <string name="share">共有</string>
+    <string name="scan_another">別のコードをスキャン</string>
+    <string name="copied">コピーしました</string>
+    <string name="clipboard_label">読み取ったQRコード</string>
+
+    <!-- リンクを開くときの確認 -->
+    <string name="open_dialog_title">このリンクを開きますか？</string>
+    <string name="open_dialog_message">アプリを離れて以下を開こうとしています：\n\n%1$s\n\nサイトが信頼できるかご確認ください。</string>
+
+    <!-- エラー -->
+    <string name="no_app_to_open">開けるアプリがありません</string>
+    <string name="camera_error">カメラを起動できませんでした</string>
+    <string name="error_generic">エラーが発生しました</string>
+
+    <!-- 履歴 -->
+    <string name="historial">履歴</string>
+    <string name="volver">戻る</string>
+    <string name="escanear_imagen">ギャラリーの画像をスキャン</string>
+    <string name="historial_vacio">まだコードをスキャンしていません</string>
+    <string name="vaciar_historial">履歴を消去</string>
+    <string name="vaciar_confirmar_titulo">履歴をすべて削除しますか？</string>
+    <string name="vaciar_confirmar_mensaje">このスマートフォンに保存された %1$d 件のコードが削除されます。この操作は取り消せません。</string>
+    <string name="vaciar_aceptar">削除</string>
+    <string name="borrar_entrada">この項目を削除</string>
+    <string name="imagen_sin_codigo">画像にQRコードが見つかりませんでした</string>
+</resources>

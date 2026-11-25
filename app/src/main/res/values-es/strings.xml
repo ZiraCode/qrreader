@@ -1,0 +1,47 @@
+<resources>
+    <string name="app_name">Lector QR</string>
+
+    <!-- Escaneo -->
+    <string name="hint_aim">Apunta al código QR</string>
+    <string name="torch_on">Activar linterna</string>
+    <string name="torch_off">Apagar linterna</string>
+
+    <!-- Permiso de cámara -->
+    <string name="permission_title">Permiso de cámara</string>
+    <string name="permission_text">Para leer códigos QR, la app necesita usar la cámara. La imagen se procesa en tu propio móvil: no se graba nada y no se envía nada a Internet.</string>
+    <string name="grant_permission">Permitir usar la cámara</string>
+    <string name="open_settings">Abrir ajustes</string>
+    <string name="permission_denied_hint">Si ya has denegado el permiso, actívalo en Ajustes → Aplicaciones → Lector QR → Permisos.</string>
+
+    <!-- Resultado -->
+    <string name="result_title">Código leído</string>
+    <string name="escanear">Escanear ahora</string>
+    <string name="captura_sin_codigo">No se ha detectado ningún código. Acércate o amplia con los dedos.</string>
+    <string name="copy">Copiar</string>
+    <string name="open">Abrir</string>
+    <string name="share">Compartir</string>
+    <string name="scan_another">Escanear otro código</string>
+    <string name="copied">Copiado</string>
+    <string name="clipboard_label">Código QR leído</string>
+
+    <!-- Diálogo de seguridad al abrir enlaces -->
+    <string name="open_dialog_title">¿Abrir este enlace?</string>
+    <string name="open_dialog_message">Vas a salir de la app y abrir:\n\n%1$s\n\nComprueba que el sitio es de confianza.</string>
+
+    <!-- Errores -->
+    <string name="no_app_to_open">No hay ninguna app que pueda abrirlo</string>
+    <string name="camera_error">No se ha podido iniciar la cámara</string>
+    <string name="error_generic">Ha ocurrido un error</string>
+
+    <!-- Historial -->
+    <string name="historial">Historial</string>
+    <string name="volver">Volver</string>
+    <string name="escanear_imagen">Escanear una imagen de la galería</string>
+    <string name="historial_vacio">Todavía no has escaneado ningún código</string>
+    <string name="vaciar_historial">Vaciar historial</string>
+    <string name="vaciar_confirmar_titulo">¿Borrar todo el historial?</string>
+    <string name="vaciar_confirmar_mensaje">Se borrarán los %1$d códigos guardados en este móvil. Esta acción no se puede deshacer.</string>
+    <string name="vaciar_aceptar">Borrar</string>
+    <string name="borrar_entrada">Borrar esta entrada</string>
+    <string name="imagen_sin_codigo">No se ha encontrado ningún código QR en la imagen</string>
+</resources>

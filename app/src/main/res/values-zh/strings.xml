@@ -1,0 +1,47 @@
+<resources>
+    <string name="app_name">二维码扫描器</string>
+
+    <!-- 扫描 -->
+    <string name="hint_aim">对准二维码</string>
+    <string name="torch_on">打开手电筒</string>
+    <string name="torch_off">关闭手电筒</string>
+
+    <!-- 相机权限 -->
+    <string name="permission_title">相机权限</string>
+    <string name="permission_text">读取二维码需要使用相机。图像仅在您的手机上处理：不会录制任何内容，也不会向互联网发送任何数据。</string>
+    <string name="grant_permission">允许使用相机</string>
+    <string name="open_settings">打开设置</string>
+    <string name="permission_denied_hint">如果您之前拒绝过该权限，请在“设置 → 应用 → 二维码扫描器 → 权限”中开启。</string>
+
+    <!-- 结果 -->
+    <string name="result_title">已读取的码</string>
+    <string name="escanear">立即扫描</string>
+    <string name="captura_sin_codigo">未检测到二维码。请靠近，或用手指放大。</string>
+    <string name="copy">复制</string>
+    <string name="open">打开</string>
+    <string name="share">分享</string>
+    <string name="scan_another">扫描下一个码</string>
+    <string name="copied">已复制</string>
+    <string name="clipboard_label">读取的二维码</string>
+
+    <!-- 打开链接时的安全提示 -->
+    <string name="open_dialog_title">打开此链接？</string>
+    <string name="open_dialog_message">您即将离开应用并打开：\n\n%1$s\n\n请确认该网站可信。</string>
+
+    <!-- 错误 -->
+    <string name="no_app_to_open">没有应用可以打开它</string>
+    <string name="camera_error">无法启动相机</string>
+    <string name="error_generic">发生错误</string>
+
+    <!-- 历史记录 -->
+    <string name="historial">历史记录</string>
+    <string name="volver">返回</string>
+    <string name="escanear_imagen">扫描相册中的图片</string>
+    <string name="historial_vacio">您还没有扫描过任何码</string>
+    <string name="vaciar_historial">清空历史记录</string>
+    <string name="vaciar_confirmar_titulo">删除全部历史记录？</string>
+    <string name="vaciar_confirmar_mensaje">将删除保存在此手机上的 %1$d 条记录。此操作无法撤销。</string>
+    <string name="vaciar_aceptar">删除</string>
+    <string name="borrar_entrada">删除此条目</string>
+    <string name="imagen_sin_codigo">图片中未找到二维码</string>
+</resources>

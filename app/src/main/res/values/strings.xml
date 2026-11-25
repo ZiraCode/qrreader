@@ -1,48 +1,48 @@
 <resources>
-    <string name="app_name">Lector QR</string>
+    <!-- Idioma por defecto: inglés (fallback para cualquier idioma sin traducción) -->
+    <string name="app_name">QR Reader</string>
 
-    <!-- Escaneo -->
-    <string name="camera_preview">Vista de la cámara</string>
-    <string name="hint_aim">Apunta al código QR</string>
-    <string name="torch_on">Activar linterna</string>
-    <string name="torch_off">Apagar linterna</string>
+    <!-- Scanning -->
+    <string name="hint_aim">Point at the QR code</string>
+    <string name="torch_on">Turn on the flashlight</string>
+    <string name="torch_off">Turn off the flashlight</string>
 
-    <!-- Permiso de cámara -->
-    <string name="permission_title">Permiso de cámara</string>
-    <string name="permission_text">Para leer códigos QR, la app necesita usar la cámara. La imagen se procesa en tu propio móvil: no se graba nada y no se envía nada a Internet.</string>
-    <string name="grant_permission">Permitir usar la cámara</string>
-    <string name="open_settings">Abrir ajustes</string>
-    <string name="permission_denied_hint">Si ya has denegado el permiso, actívalo en Ajustes → Aplicaciones → Lector QR → Permisos.</string>
+    <!-- Camera permission -->
+    <string name="permission_title">Camera permission</string>
+    <string name="permission_text">To read QR codes, the app needs to use the camera. The image is processed on your own phone: nothing is recorded and nothing is sent to the Internet.</string>
+    <string name="grant_permission">Allow camera access</string>
+    <string name="open_settings">Open settings</string>
+    <string name="permission_denied_hint">If you already denied the permission, enable it in Settings → Apps → QR Reader → Permissions.</string>
 
-    <!-- Resultado -->
-    <string name="result_title">Código leído</string>
-    <string name="escanear">Escanear ahora</string>
-    <string name="captura_sin_codigo">No se ha detectado ningún código. Acércate o amplia con los dedos.</string>
-    <string name="copy">Copiar</string>
-    <string name="open">Abrir</string>
-    <string name="share">Compartir</string>
-    <string name="scan_another">Escanear otro código</string>
-    <string name="copied">Copiado</string>
-    <string name="clipboard_label">Código QR leído</string>
+    <!-- Result -->
+    <string name="result_title">Code read</string>
+    <string name="escanear">Scan now</string>
+    <string name="captura_sin_codigo">No code detected. Move closer or pinch to zoom.</string>
+    <string name="copy">Copy</string>
+    <string name="open">Open</string>
+    <string name="share">Share</string>
+    <string name="scan_another">Scan another code</string>
+    <string name="copied">Copied</string>
+    <string name="clipboard_label">QR code read</string>
 
-    <!-- Diálogo de seguridad al abrir enlaces -->
-    <string name="open_dialog_title">¿Abrir este enlace?</string>
-    <string name="open_dialog_message">Vas a salir de la app y abrir:\n\n%1$s\n\nComprueba que el sitio es de confianza.</string>
+    <!-- Security dialog when opening links -->
+    <string name="open_dialog_title">Open this link?</string>
+    <string name="open_dialog_message">You are about to leave the app and open:\n\n%1$s\n\nMake sure the site is trustworthy.</string>
 
-    <!-- Errores -->
-    <string name="no_app_to_open">No hay ninguna app que pueda abrirlo</string>
-    <string name="camera_error">No se ha podido iniciar la cámara</string>
-    <string name="error_generic">Ha ocurrido un error</string>
+    <!-- Errors -->
+    <string name="no_app_to_open">No app can open this</string>
+    <string name="camera_error">The camera could not be started</string>
+    <string name="error_generic">Something went wrong</string>
 
-    <!-- Historial -->
-    <string name="historial">Historial</string>
-    <string name="volver">Volver</string>
-    <string name="escanear_imagen">Escanear una imagen de la galería</string>
-    <string name="historial_vacio">Todavía no has escaneado ningún código</string>
-    <string name="vaciar_historial">Vaciar historial</string>
-    <string name="vaciar_confirmar_titulo">¿Borrar todo el historial?</string>
-    <string name="vaciar_confirmar_mensaje">Se borrarán los %1$d códigos guardados en este móvil. Esta acción no se puede deshacer.</string>
-    <string name="vaciar_aceptar">Borrar</string>
-    <string name="borrar_entrada">Borrar esta entrada</string>
-    <string name="imagen_sin_codigo">No se ha encontrado ningún código QR en la imagen</string>
+    <!-- History -->
+    <string name="historial">History</string>
+    <string name="volver">Back</string>
+    <string name="escanear_imagen">Scan an image from the gallery</string>
+    <string name="historial_vacio">You haven\'t scanned any code yet</string>
+    <string name="vaciar_historial">Clear history</string>
+    <string name="vaciar_confirmar_titulo">Delete the whole history?</string>
+    <string name="vaciar_confirmar_mensaje">The %1$d codes saved on this phone will be deleted. This cannot be undone.</string>
+    <string name="vaciar_aceptar">Delete</string>
+    <string name="borrar_entrada">Delete this entry</string>
+    <string name="imagen_sin_codigo">No QR code found in the image</string>
 </resources>
