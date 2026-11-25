@@ -5,20 +5,27 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M26,26h24v24H26z M32,32v12h12V32z M58,26h24v24H58z M64,32v12h12V32z M26,58h24v24H26z M32,64v12h12V64z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M36,36h4v4h-4z M68,36h4v4h-4z M36,68h4v4h-4z" />
-    <path
-        android:fillColor="#FF8FD9BC"
-        android:pathData="M56,70a14,14 0 1,0 28,0a14,14 0 1,0 -28,0z" />
-    <path
-        android:strokeColor="#FF002117"
-        android:strokeWidth="4.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M63,70l5,5 9,-10" />
+    <!-- Reducido al 80 % para que todo quepa en la zona segura (círculo de 66 dp) -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.8"
+        android:scaleY="0.8">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M26,26h24v24H26z M32,32v12h12V32z M58,26h24v24H58z M64,32v12h12V32z M26,58h24v24H26z M32,64v12h12V64z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M36,36h4v4h-4z M68,36h4v4h-4z M36,68h4v4h-4z" />
+        <path
+            android:fillColor="#FF8FD9BC"
+            android:pathData="M56,70a14,14 0 1,0 28,0a14,14 0 1,0 -28,0z" />
+        <path
+            android:strokeColor="#FF002117"
+            android:strokeWidth="4.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M63,70l5,5 9,-10" />
+    </group>
 </vector>
