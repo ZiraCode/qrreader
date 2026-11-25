@@ -44,4 +44,15 @@
     <string name="vaciar_aceptar">Borrar</string>
     <string name="borrar_entrada">Borrar esta entrada</string>
     <string name="imagen_sin_codigo">No se ha encontrado ningún código QR en la imagen</string>
+    <!-- Rediseño (estilo C) -->
+    <string name="type_link">Enlace</string>
+    <string name="type_text">Texto</string>
+    <string name="scan_short">Escanear</string>
+    <string name="hoy">Hoy</string>
+    <string name="ayer">Ayer</string>
+    <string name="historial_tipo_hora">%1$s · %2$s</string>
+    <plurals name="historial_contador">
+        <item quantity="one">%1$d código guardado en este móvil</item>
+        <item quantity="other">%1$d códigos guardados en este móvil</item>
+    </plurals>
 </resources>

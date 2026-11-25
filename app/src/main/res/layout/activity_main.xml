@@ -79,162 +79,283 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Controles inferiores: linterna, guía e "isla" de botones.
-         Se colocan respetando las barras del sistema (se ajustan por código). -->
+    <!-- Esquinas del visor (solo decorativas) -->
+    <ImageView
+        android:id="@+id/visor"
+        android:layout_width="260dp"
+        android:layout_height="260dp"
+        android:layout_gravity="center"
+        android:layout_marginBottom="48dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/visor" />
+
+    <!-- Controles inferiores (estilo C): aviso, barra flotante con herramientas
+         y FAB para escanear. Se colocan respetando las barras del sistema
+         (el margen inferior se ajusta por código). -->
     <LinearLayout
         android:id="@+id/contenedorInferior"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
+        android:layout_gravity="bottom"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingBottom="10dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonTorch"
-            style="@style/Widget.Material3.Button.IconButton.Filled"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginBottom="12dp"
-            android:contentDescription="@string/torch_on"
-            android:visibility="gone"
-            app:icon="@drawable/ic_torch" />
-
         <TextView
             android:id="@+id/hintText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp"
-            android:background="#AA000000"
-            android:paddingStart="16dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="8dp"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/fondo_pastilla"
+            android:paddingStart="18dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="10dp"
             android:text="@string/hint_aim"
-            android:textColor="@android:color/white"
-            android:textSize="16sp" />
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textColor="@color/camara_icono" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/isla"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="36dp"
-            app:cardElevation="8dp">
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="20dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <LinearLayout
+            <!-- Barra flotante: linterna, galería, historial -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/isla"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="10dp">
+                app:cardBackgroundColor="@color/camara_vidrio"
+                app:cardCornerRadius="36dp"
+                app:cardElevation="6dp"
+                app:strokeWidth="0dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/buttonHistory"
-                    style="@style/Widget.Material3.Button.IconButton"
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:contentDescription="@string/historial"
-                    app:icon="@drawable/ic_historial"
-                    app:iconSize="26dp" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="8dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/buttonScan"
-                    style="@style/Widget.Material3.Button.IconButton.Filled"
-                    android:layout_width="68dp"
-                    android:layout_height="68dp"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="12dp"
-                    android:contentDescription="@string/escanear"
-                    app:icon="@drawable/ic_scan"
-                    app:iconSize="34dp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonTorch"
+                        style="@style/Widget.Lector.BotonCamara"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:contentDescription="@string/torch_on"
+                        android:tooltipText="@string/torch_on"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_torch" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/buttonGallery"
-                    style="@style/Widget.Material3.Button.IconButton"
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:contentDescription="@string/escanear_imagen"
-                    app:icon="@drawable/ic_galeria"
-                    app:iconSize="26dp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonGallery"
+                        style="@style/Widget.Lector.BotonCamara"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_marginStart="4dp"
+                        android:contentDescription="@string/escanear_imagen"
+                        android:tooltipText="@string/escanear_imagen"
+                        app:icon="@drawable/ic_galeria" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonHistory"
+                        style="@style/Widget.Lector.BotonCamara"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_marginStart="4dp"
+                        android:contentDescription="@string/historial"
+                        android:tooltipText="@string/historial"
+                        app:icon="@drawable/ic_historial" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <!-- FAB para escanear (captura manual del fotograma visible) -->
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/buttonScan"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/escanear"
+                android:tooltipText="@string/escanear"
+                android:src="@drawable/ic_scan"
+                app:backgroundTint="@color/camara_acento"
+                app:fabCustomSize="80dp"
+                app:maxImageSize="32dp"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Lector.FabGrande"
+                app:tint="@color/camara_on_acento" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Panel con el resultado del escaneo -->
+    <!-- Velo oscuro detrás de la hoja de resultado (tocarlo la cierra) -->
+    <View
+        android:id="@+id/velo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/velo"
+        android:clickable="true"
+        android:contentDescription="@string/scan_another"
+        android:focusable="true"
+        android:visibility="gone" />
+
+    <!-- Hoja inferior con el resultado del escaneo -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/resultPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:layout_margin="16dp"
+        android:clickable="true"
+        android:focusable="true"
         android:visibility="gone"
-        app:cardCornerRadius="20dp">
+        app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+        app:cardElevation="2dp"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Lector.HojaInferior"
+        app:strokeWidth="0dp">
 
         <LinearLayout
+            android:id="@+id/resultContenido"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="20dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp">
 
-            <TextView
-                android:id="@+id/resultTitle"
-                android:layout_width="wrap_content"
+            <View
+                android:layout_width="32dp"
+                android:layout_height="4dp"
+                android:layout_gravity="center_horizontal"
+                android:alpha="0.5"
+                android:background="@drawable/asa_hoja"
+                android:importantForAccessibility="no" />
+
+            <!-- Cabecera: tipo de código y dominio -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/result_title"
-                android:textAppearance="?attr/textAppearanceLabelMedium"
-                android:textColor="?attr/colorSecondary" />
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
 
+                <ImageView
+                    android:id="@+id/resultIcono"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/fondo_icono_tipo"
+                    android:importantForAccessibility="no"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_enlace"
+                    app:tint="?attr/colorPrimary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/resultTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/type_link"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/resultSubtitulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Contenido leído -->
             <TextView
                 android:id="@+id/resultText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/fondo_caja_texto"
                 android:fontFamily="sans-serif-medium"
+                android:lineSpacingExtra="4sp"
+                android:maxLines="8"
+                android:padding="16dp"
+                android:scrollbars="vertical"
                 android:textColor="?attr/colorOnSurface"
                 android:textIsSelectable="true"
-                android:textSize="22sp" />
+                android:textSize="20sp" />
 
+            <!-- Acciones: secundarias como iconos, la principal como FAB extendido -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonCopy"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/copy" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/buttonOpen"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:text="@string/open" />
+                    style="@style/Widget.Lector.BotonAccion"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/copy"
+                    android:tooltipText="@string/copy"
+                    app:icon="@drawable/ic_copiar" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonShare"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:text="@string/share" />
-            </LinearLayout>
+                    style="@style/Widget.Lector.BotonAccion"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@string/share"
+                    android:tooltipText="@string/share"
+                    app:icon="@drawable/ic_compartir" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonScanAnother"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/scan_another" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonScanAnother"
+                    style="@style/Widget.Lector.BotonAccion"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@string/scan_another"
+                    android:tooltipText="@string/scan_another"
+                    app:icon="@drawable/ic_scan" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    android:id="@+id/buttonOpen"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/open"
+                    app:backgroundTint="?attr/colorPrimary"
+                    app:elevation="2dp"
+                    app:icon="@drawable/ic_abrir"
+                    app:iconTint="?attr/colorOnPrimary"
+                    android:textColor="?attr/colorOnPrimary" />
+            </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 </FrameLayout>

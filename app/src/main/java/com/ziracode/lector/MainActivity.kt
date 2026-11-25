@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.AudioManager
@@ -21,7 +22,6 @@ import android.util.Log
 import android.util.Size
 import android.view.ScaleGestureDetector
 import android.view.WindowManager
-import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -113,13 +113,17 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(0, 0, 0, barras.bottom + (10 * densidad).toInt())
             insets
         }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.resultPanel) { v, insets ->
+        // La hoja de resultado llega hasta el borde inferior; su contenido
+        // se separa de la barra de navegación con relleno.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.resultPanel) { _, insets ->
             val barras = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            val lp = v.layoutParams as FrameLayout.LayoutParams
-            lp.bottomMargin = barras.bottom + (16 * densidad).toInt()
-            v.layoutParams = lp
+            val c = binding.resultContenido
+            c.setPadding(
+                c.paddingLeft, c.paddingTop, c.paddingRight,
+                barras.bottom + (24 * densidad).toInt()
+            )
             insets
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.permisoContenido) { v, insets ->
@@ -151,9 +155,9 @@ class MainActivity : AppCompatActivity() {
         binding.buttonGrantPermission.setOnClickListener { askPermission() }
         binding.buttonOpenSettings.setOnClickListener { openAppSettings() }
         binding.buttonCopy.setOnClickListener { copyResult() }
-        binding.buttonOpen.setOnClickListener { confirmOpenUrl() }
         binding.buttonShare.setOnClickListener { shareResult() }
         binding.buttonScanAnother.setOnClickListener { resumeScanning() }
+        binding.velo.setOnClickListener { resumeScanning() }
         binding.buttonTorch.setOnClickListener { toggleTorch() }
         binding.buttonHistory.setOnClickListener {
             selectorHistorial.launch(Intent(this, HistorialActivity::class.java))
@@ -195,6 +199,7 @@ class MainActivity : AppCompatActivity() {
     private fun showPermissionPanel() {
         binding.permissionPanel.isVisible = true
         binding.contenedorInferior.isVisible = false
+        binding.visor.isVisible = false
     }
 
     private fun openAppSettings() {
@@ -260,7 +265,8 @@ class MainActivity : AppCompatActivity() {
         zoomLineal = 0f
         camera?.cameraControl?.setLinearZoom(0f)
         binding.contenedorInferior.isVisible = true
-        binding.buttonTorch.contentDescription = getString(R.string.torch_on)
+        binding.visor.isVisible = true
+        pintarLinterna()
         binding.buttonTorch.isVisible = camera?.cameraInfo?.hasFlashUnit() == true
         binding.hintText.isVisible = true
     }
@@ -294,10 +300,32 @@ class MainActivity : AppCompatActivity() {
 
     private fun showResult(text: String) {
         binding.resultText.text = text
+        binding.resultText.scrollTo(0, 0)
         val isUrl = text.startsWith("http://", ignoreCase = true) ||
             text.startsWith("https://", ignoreCase = true)
-        binding.buttonOpen.isVisible = isUrl
+
+        // Cabecera: tipo de código y, si es un enlace, su dominio.
+        binding.resultTitle.setText(if (isUrl) R.string.type_link else R.string.type_text)
+        binding.resultIcono.setImageResource(if (isUrl) R.drawable.ic_enlace else R.drawable.ic_texto)
+        val dominio = if (isUrl) Uri.parse(text).host else null
+        binding.resultSubtitulo.text = dominio ?: ""
+        binding.resultSubtitulo.isVisible = dominio != null
+
+        // Acción principal (botón grande): "Abrir" si es un enlace; si no, "Copiar".
+        // Con "Copiar" como principal, el icono de copiar sobra.
+        binding.buttonCopy.isVisible = isUrl
+        if (isUrl) {
+            binding.buttonOpen.setText(R.string.open)
+            binding.buttonOpen.setIconResource(R.drawable.ic_abrir)
+            binding.buttonOpen.setOnClickListener { confirmOpenUrl() }
+        } else {
+            binding.buttonOpen.setText(R.string.copy)
+            binding.buttonOpen.setIconResource(R.drawable.ic_copiar)
+            binding.buttonOpen.setOnClickListener { copyResult() }
+        }
+
         binding.contenedorInferior.isVisible = false
+        binding.velo.isVisible = true
         binding.resultPanel.isVisible = true
         // Avisa a TalkBack de que hay un resultado nuevo.
         // (API marcada como obsoleta desde la 33, pero sigue siendo la forma
@@ -309,6 +337,7 @@ class MainActivity : AppCompatActivity() {
     private fun resumeScanning() {
         currentResult = null
         binding.resultPanel.isVisible = false
+        binding.velo.isVisible = false
         bindCamera()
     }
 
@@ -472,8 +501,21 @@ class MainActivity : AppCompatActivity() {
         val cam = camera ?: return
         torchOn = !torchOn
         cam.cameraControl.enableTorch(torchOn)
-        binding.buttonTorch.contentDescription =
-            getString(if (torchOn) R.string.torch_off else R.string.torch_on)
+        pintarLinterna()
+    }
+
+    /** Linterna encendida: botón relleno en amarillo; apagada: icono blanco sin fondo. */
+    private fun pintarLinterna() {
+        val boton = binding.buttonTorch
+        val texto = getString(if (torchOn) R.string.torch_off else R.string.torch_on)
+        boton.contentDescription = texto
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) boton.tooltipText = texto
+        val fondo = if (torchOn) ContextCompat.getColor(this, R.color.linterna_encendida) else 0
+        val icono = ContextCompat.getColor(
+            this, if (torchOn) R.color.on_linterna_encendida else R.color.camara_icono
+        )
+        boton.backgroundTintList = ColorStateList.valueOf(fondo)
+        boton.iconTint = ColorStateList.valueOf(icono)
     }
 
     // ----- Avisos al detectar un código -----

@@ -45,4 +45,15 @@
     <string name="vaciar_aceptar">Delete</string>
     <string name="borrar_entrada">Delete this entry</string>
     <string name="imagen_sin_codigo">No QR code found in the image</string>
+    <!-- Rediseño (estilo C) -->
+    <string name="type_link">Link</string>
+    <string name="type_text">Text</string>
+    <string name="scan_short">Scan</string>
+    <string name="hoy">Today</string>
+    <string name="ayer">Yesterday</string>
+    <string name="historial_tipo_hora">%1$s · %2$s</string>
+    <plurals name="historial_contador">
+        <item quantity="one">%1$d code saved on this phone</item>
+        <item quantity="other">%1$d codes saved on this phone</item>
+    </plurals>
 </resources>

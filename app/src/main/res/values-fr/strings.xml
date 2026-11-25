@@ -44,4 +44,15 @@
     <string name="vaciar_aceptar">Supprimer</string>
     <string name="borrar_entrada">Supprimer cette entrée</string>
     <string name="imagen_sin_codigo">Aucun code QR trouvé dans l\'image</string>
+    <!-- Rediseño (estilo C) -->
+    <string name="type_link">Lien</string>
+    <string name="type_text">Texte</string>
+    <string name="scan_short">Scanner</string>
+    <string name="hoy">Aujourd\'hui</string>
+    <string name="ayer">Hier</string>
+    <string name="historial_tipo_hora">%1$s · %2$s</string>
+    <plurals name="historial_contador">
+        <item quantity="one">%1$d code enregistré sur ce téléphone</item>
+        <item quantity="other">%1$d codes enregistrés sur ce téléphone</item>
+    </plurals>
 </resources>

@@ -44,4 +44,15 @@
     <string name="vaciar_aceptar">削除</string>
     <string name="borrar_entrada">この項目を削除</string>
     <string name="imagen_sin_codigo">画像にQRコードが見つかりませんでした</string>
+    <!-- Rediseño (estilo C) -->
+    <string name="type_link">リンク</string>
+    <string name="type_text">テキスト</string>
+    <string name="scan_short">スキャン</string>
+    <string name="hoy">今日</string>
+    <string name="ayer">昨日</string>
+    <string name="historial_tipo_hora">%1$s · %2$s</string>
+    <plurals name="historial_contador">
+        <item quantity="one">この端末に %1$d 件のコードを保存</item>
+        <item quantity="other">この端末に %1$d 件のコードを保存</item>
+    </plurals>
 </resources>

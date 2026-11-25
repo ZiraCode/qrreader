@@ -1,3 +1,33 @@
 <resources>
     <color name="ic_launcher_background">#0F7B5F</color>
+
+    <!-- Paleta Material 3 a partir del verde del icono (#0F7B5F). Tema claro. -->
+    <color name="md_primary">#0F7B5F</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#A3F2D1</color>
+    <color name="md_on_primary_container">#002117</color>
+    <color name="md_secondary">#4B635A</color>
+    <color name="md_on_secondary">#FFFFFF</color>
+    <color name="md_secondary_container">#CDE8DD</color>
+    <color name="md_on_secondary_container">#062019</color>
+    <color name="md_surface">#F4FBF7</color>
+    <color name="md_on_surface">#171D1B</color>
+    <color name="md_on_surface_variant">#3F4945</color>
+    <color name="md_surface_container_lowest">#FFFFFF</color>
+    <color name="md_surface_container_low">#EFF5F1</color>
+    <color name="md_surface_container">#E9EFEB</color>
+    <color name="md_surface_container_high">#E3EAE6</color>
+    <color name="md_surface_container_highest">#DDE4E0</color>
+    <color name="md_outline">#6F7975</color>
+    <color name="md_outline_variant">#BFC9C3</color>
+
+    <!-- Controles sobre la cámara: siempre iguales, en claro y en oscuro -->
+    <color name="camara_vidrio">#C7101413</color>
+    <color name="camara_vidrio_suave">#A8101413</color>
+    <color name="camara_icono">#FFFFFF</color>
+    <color name="camara_acento">#8FD9BC</color>
+    <color name="camara_on_acento">#002117</color>
+    <color name="linterna_encendida">#FFDF8E</color>
+    <color name="on_linterna_encendida">#261A00</color>
+    <color name="velo">#99000000</color>
 </resources>

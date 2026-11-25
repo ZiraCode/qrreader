@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Esquinas del visor sobre la cámara (solo decorativo) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="260dp"
+    android:height="260dp"
+    android:viewportWidth="260"
+    android:viewportHeight="260">
+    <path
+        android:pathData="M3,40 V17 a14,14 0 0 1 14,-14 H40"
+        android:strokeColor="@color/camara_acento"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M220,3 H243 a14,14 0 0 1 14,14 V40"
+        android:strokeColor="@color/camara_acento"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M257,220 V243 a14,14 0 0 1 -14,14 H220"
+        android:strokeColor="@color/camara_acento"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M40,257 H17 a14,14 0 0 1 -14,-14 V220"
+        android:strokeColor="@color/camara_acento"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+</vector>

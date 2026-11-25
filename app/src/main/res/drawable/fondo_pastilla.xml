@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pastilla oscura translúcida para textos sobre la cámara -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/camara_vidrio_suave" />
+    <corners android:radius="999dp" />
+</shape>

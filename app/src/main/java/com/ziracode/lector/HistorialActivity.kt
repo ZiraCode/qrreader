@@ -30,6 +30,7 @@ class HistorialActivity : AppCompatActivity() {
 
         binding.buttonBack.setOnClickListener { finish() }
         binding.buttonVaciar.setOnClickListener { confirmarVaciar() }
+        binding.buttonEscanear.setOnClickListener { finish() }
 
         entradas = Historial.cargar(this)
         adaptador = HistorialAdapter(
@@ -43,7 +44,8 @@ class HistorialActivity : AppCompatActivity() {
                 if (indice >= 0) {
                     entradas.removeAt(indice)
                     Historial.guardar(this, entradas)
-                    adaptador.notifyItemRemoved(indice)
+                    // Toda la lista: cambian cabeceras de día y esquinas de los vecinos.
+                    adaptador.notifyDataSetChanged()
                     refrescarVacio()
                 }
             }
@@ -55,6 +57,10 @@ class HistorialActivity : AppCompatActivity() {
     private fun refrescarVacio() {
         binding.textoVacio.isVisible = entradas.isEmpty()
         binding.lista.isVisible = entradas.isNotEmpty()
+        binding.contador.isVisible = entradas.isNotEmpty()
+        binding.contador.text = resources.getQuantityString(
+            R.plurals.historial_contador, entradas.size, entradas.size
+        )
     }
 
     private fun confirmarVaciar() {

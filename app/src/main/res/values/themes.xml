@@ -1,4 +1,52 @@
 <resources>
-    <!-- Tema Material 3, claro y oscuro automáticos, sin barra de acción -->
-    <style name="Theme.Lector" parent="Theme.Material3.DayNight.NoActionBar" />
+    <!-- Tema Material 3, claro y oscuro automáticos, sin barra de acción.
+         Colores propios a partir del verde del icono de la app. -->
+    <style name="Theme.Lector" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/md_primary</item>
+        <item name="colorOnPrimary">@color/md_on_primary</item>
+        <item name="colorPrimaryContainer">@color/md_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/md_on_primary_container</item>
+        <item name="colorSecondary">@color/md_secondary</item>
+        <item name="colorOnSecondary">@color/md_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/md_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/md_on_secondary_container</item>
+        <item name="colorSurface">@color/md_surface</item>
+        <item name="colorOnSurface">@color/md_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/md_on_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/md_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/md_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/md_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/md_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/md_surface_container_highest</item>
+        <item name="colorOutline">@color/md_outline</item>
+        <item name="colorOutlineVariant">@color/md_outline_variant</item>
+        <item name="android:colorBackground">@color/md_surface</item>
+    </style>
+
+    <!-- Botones de icono sobre la cámara (barra flotante) -->
+    <style name="Widget.Lector.BotonCamara" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/camara_icono</item>
+        <item name="iconSize">24dp</item>
+        <item name="rippleColor">#33FFFFFF</item>
+    </style>
+
+    <!-- Botones de icono tonales de la hoja de resultado -->
+    <style name="Widget.Lector.BotonAccion" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+        <item name="iconSize">22dp</item>
+    </style>
+
+    <!-- FAB grande de escanear: cuadrado redondeado (Material 3 Expressive) -->
+    <style name="ShapeAppearance.Lector.FabGrande" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <!-- Hoja inferior: solo esquinas superiores redondeadas -->
+    <style name="ShapeAppearance.Lector.HojaInferior" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
 </resources>
