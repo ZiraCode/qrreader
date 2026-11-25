@@ -29,10 +29,13 @@ private const val TAG = "QrCodeAnalyzer"
  * Se usa solo el plano de luminancia (escala de grises) de cada fotograma:
  * el cálculo entero ocurre en el móvil y nada sale de él.
  *
- * Además, solo se analiza la franja del fotograma que realmente se ve en
- * pantalla: el sensor captura en horizontal y la vista vertical recorta los
- * laterales para llenar la pantalla, así que sin este recorte se leerían
- * códigos que están fuera de lo que el usuario está apuntando.
+ * Además, solo se analiza la parte del fotograma que realmente se ve en
+ * pantalla. El sensor captura en horizontal, el fotograma llega girado
+ * (rotationDegrees) y la vista en vertical recorta lo que sobre para llenar
+ * la pantalla: sin este recorte se leerían códigos que aún no están a la
+ * vista. El recorte se calcula teniendo en cuenta el giro, porque la zona
+ * visible del fotograma es una banda horizontal (no vertical) cuando el
+ * fotograma llega girado 90°.
  *
  * @param aspectoVista relación anchura/altura de la vista en pantalla.
  */
@@ -44,6 +47,8 @@ class QrCodeAnalyzer(
     private val reader = MultiFormatReader().apply {
         setHints(PISTAS_DECODIFICACION)
     }
+
+    private var recorteRegistrado = false
 
     override fun analyze(image: ImageProxy) {
         try {
@@ -64,12 +69,7 @@ class QrCodeAnalyzer(
 
     /**
      * Extrae la matriz de luminancia (Y) del fotograma, descartando el relleno
-     * de cada fila si lo hay.
-     *
-     * No hace falta enderezar el fotograma: ZXing detecta códigos QR girados
-     * (90/180/270) por sí mismo a partir de los patrones de posición.
-     * (Ojo: PlanarYUVLuminanceSource no soporta rotateCounterClockwise():
-     * lanzaría UnsupportedOperationException en cada fotograma.)
+     * de cada fila si lo hay, y la recorta a la zona visible.
      */
     private fun luminanceSource(image: ImageProxy): LuminanceSource? {
         val width = image.width
@@ -97,21 +97,53 @@ class QrCodeAnalyzer(
             }
         }
 
-        // La vista en vertical muestra solo la franja central del fotograma
-        // horizontal del sensor (la vista recorta los laterales para llenar la
-        // pantalla). Se analiza únicamente esa franja: así el código se lee
-        // cuando de verdad está a la vista, no antes.
-        val aspectoFotograma = width.toFloat() / height.toFloat()
-        val anchoVisible = when {
-            aspectoVista <= 0f || aspectoVista >= aspectoFotograma ->
-                width // todo el fotograma es visible
-            else ->
-                (width * (aspectoVista / aspectoFotograma)).toInt().coerceAtLeast(1)
-        }
-        val izquierda = (width - anchoVisible) / 2
+        // --- Recorte a la zona visible en pantalla -------------------------
+        val rotacion = image.imageInfo.rotationDegrees
+        val girado = rotacion == 90 || rotacion == 270
+        // Aspecto del fotograma tal y como se ve en pantalla (ya girado).
+        val aspectoPantalla =
+            if (girado) height.toFloat() / width else width.toFloat() / height
 
-        return PlanarYUVLuminanceSource(
-            data, width, height, izquierda, 0, anchoVisible, height, false
+        if (aspectoVista <= 0f || aspectoVista >= aspectoPantalla) {
+            // La vista es más "ancha" que el fotograma: todo es visible.
+            registrarRecorte(width, height, width, height, rotacion)
+            return PlanarYUVLuminanceSource(data, width, height, 0, 0, width, height, false)
+        }
+
+        // Fracción de la dimensión que corresponde al ancho en pantalla.
+        val fraccion = aspectoVista / aspectoPantalla
+        return if (girado) {
+            // Fotograma girado: la zona visible es una banda HORIZONTAL del
+            // fotograma (todo el ancho, altura parcial centrada).
+            val altoVisible = (height * fraccion).toInt().coerceAtLeast(1)
+            val arriba = (height - altoVisible) / 2
+            registrarRecorte(width, altoVisible, width, height, rotacion)
+            PlanarYUVLuminanceSource(data, width, height, 0, arriba, width, altoVisible, false)
+        } else {
+            // Fotograma sin girar: la zona visible es una franja VERTICAL.
+            val anchoVisible = (width * fraccion).toInt().coerceAtLeast(1)
+            val izquierda = (width - anchoVisible) / 2
+            registrarRecorte(anchoVisible, height, width, height, rotacion)
+            PlanarYUVLuminanceSource(
+                data, width, height, izquierda, 0, anchoVisible, height, false
+            )
+        }
+    }
+
+    /** Anota en el log (una sola vez) el recorte que se está aplicando. */
+    private fun registrarRecorte(
+        anchoAnalizado: Int,
+        altoAnalizado: Int,
+        anchoTotal: Int,
+        altoTotal: Int,
+        rotacion: Int
+    ) {
+        if (recorteRegistrado) return
+        recorteRegistrado = true
+        Log.d(
+            TAG,
+            "fotograma ${anchoTotal}x${altoTotal} rotacion=$rotacion: se analiza " +
+                "${anchoAnalizado}x${altoAnalizado}"
         )
     }
 }
