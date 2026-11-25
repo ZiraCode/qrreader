@@ -1,0 +1,4 @@
+<resources>
+    <!-- Tema Material 3, claro y oscuro automáticos, sin barra de acción -->
+    <style name="Theme.Lector" parent="Theme.Material3.DayNight.NoActionBar" />
+</resources>
