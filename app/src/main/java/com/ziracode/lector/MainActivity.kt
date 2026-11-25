@@ -182,6 +182,10 @@ class MainActivity : AppCompatActivity() {
         binding.hintText.isVisible = false
         binding.buttonTorch.isVisible = false
         binding.resultPanel.isVisible = true
+        // Avisa a TalkBack de que hay un resultado nuevo.
+        // (API marcada como obsoleta desde la 33, pero sigue siendo la forma
+        // fiable de hacer el anuncio en todas las versiones soportadas.)
+        @Suppress("DEPRECATION")
         binding.resultText.announceForAccessibility(text)
     }
 

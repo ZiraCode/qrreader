@@ -1,5 +1,6 @@
 package com.ziracode.lector
 
+import android.util.Log
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import com.google.zxing.BarcodeFormat
@@ -10,6 +11,8 @@ import com.google.zxing.MultiFormatReader
 import com.google.zxing.NotFoundException
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
+
+private const val TAG = "QrCodeAnalyzer"
 
 /**
  * Analiza los fotogramas de la cámara y decodifica códigos QR con ZXing.
@@ -35,8 +38,10 @@ class QrCodeAnalyzer(private val onCodeRead: (String) -> Unit) : ImageAnalysis.A
             onCodeRead(result.text)
         } catch (_: NotFoundException) {
             // Fotograma sin ningún código: es lo habitual, seguimos intentándolo.
-        } catch (_: Exception) {
-            // Cualquier otro error no debe bloquear el análisis.
+        } catch (e: Exception) {
+            // Error inesperado: se registra en logcat para poder diagnosticarlo,
+            // nunca se silencia.
+            Log.w(TAG, "Error al analizar el fotograma", e)
         } finally {
             reader.reset()
             image.close()
@@ -74,12 +79,10 @@ class QrCodeAnalyzer(private val onCodeRead: (String) -> Unit) : ImageAnalysis.A
             }
         }
 
-        val raw = PlanarYUVLuminanceSource(data, width, height, 0, 0, width, height, false)
-        return when (image.imageInfo.rotationDegrees) {
-            90 -> raw.rotateCounterClockwise()
-            180 -> raw.rotateCounterClockwise().rotateCounterClockwise()
-            270 -> raw.rotateCounterClockwise().rotateCounterClockwise().rotateCounterClockwise()
-            else -> raw
-        }
+        // ZXing detecta códigos QR girados (90/180/270) por sí mismo a partir de los
+        // patrones de posición, así que no hace falta enderezar el fotograma.
+        // (Ojo: PlanarYUVLuminanceSource no soporta rotateCounterClockwise():
+        // lanzaría UnsupportedOperationException en cada fotograma.)
+        return PlanarYUVLuminanceSource(data, width, height, 0, 0, width, height, false)
     }
 }
