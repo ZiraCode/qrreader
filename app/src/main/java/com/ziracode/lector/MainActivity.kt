@@ -239,11 +239,18 @@ class MainActivity : AppCompatActivity() {
                 )
             )
             .build()
+        // Relación de aspecto de la vista: delimita la franja que se analiza.
+        val aspectoVista = if (binding.previewView.width > 0 && binding.previewView.height > 0) {
+            binding.previewView.width.toFloat() / binding.previewView.height
+        } else {
+            9f / 19.5f
+        }
+        Log.d(TAG, "análisis limitado a la franja visible (aspecto $aspectoVista)")
         val analysis = ImageAnalysis.Builder()
             .setResolutionSelector(resolutionSelector)
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .build()
-            .also { it.setAnalyzer(cameraExecutor, QrCodeAnalyzer(::onCodeRead)) }
+            .also { it.setAnalyzer(cameraExecutor, QrCodeAnalyzer(::onCodeRead, aspectoVista)) }
 
         provider.unbindAll()
         camera = provider.bindToLifecycle(

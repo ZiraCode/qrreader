@@ -28,8 +28,18 @@ private const val TAG = "QrCodeAnalyzer"
  *
  * Se usa solo el plano de luminancia (escala de grises) de cada fotograma:
  * el cálculo entero ocurre en el móvil y nada sale de él.
+ *
+ * Además, solo se analiza la franja del fotograma que realmente se ve en
+ * pantalla: el sensor captura en horizontal y la vista vertical recorta los
+ * laterales para llenar la pantalla, así que sin este recorte se leerían
+ * códigos que están fuera de lo que el usuario está apuntando.
+ *
+ * @param aspectoVista relación anchura/altura de la vista en pantalla.
  */
-class QrCodeAnalyzer(private val onCodeRead: (String) -> Unit) : ImageAnalysis.Analyzer {
+class QrCodeAnalyzer(
+    private val onCodeRead: (String) -> Unit,
+    private val aspectoVista: Float = 9f / 19.5f
+) : ImageAnalysis.Analyzer {
 
     private val reader = MultiFormatReader().apply {
         setHints(PISTAS_DECODIFICACION)
@@ -87,6 +97,21 @@ class QrCodeAnalyzer(private val onCodeRead: (String) -> Unit) : ImageAnalysis.A
             }
         }
 
-        return PlanarYUVLuminanceSource(data, width, height, 0, 0, width, height, false)
+        // La vista en vertical muestra solo la franja central del fotograma
+        // horizontal del sensor (la vista recorta los laterales para llenar la
+        // pantalla). Se analiza únicamente esa franja: así el código se lee
+        // cuando de verdad está a la vista, no antes.
+        val aspectoFotograma = width.toFloat() / height.toFloat()
+        val anchoVisible = when {
+            aspectoVista <= 0f || aspectoVista >= aspectoFotograma ->
+                width // todo el fotograma es visible
+            else ->
+                (width * (aspectoVista / aspectoFotograma)).toInt().coerceAtLeast(1)
+        }
+        val izquierda = (width - anchoVisible) / 2
+
+        return PlanarYUVLuminanceSource(
+            data, width, height, izquierda, 0, anchoVisible, height, false
+        )
     }
 }
