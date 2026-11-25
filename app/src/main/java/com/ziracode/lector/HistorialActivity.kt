@@ -2,17 +2,19 @@ package com.ziracode.lector
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import com.ziracode.lector.databinding.ActivityHistorialBinding
 
 /**
  * Lista de los últimos códigos leídos (guardados solo en este móvil).
- * Al pulsar una entrada, se devuelve a la pantalla principal para volver
- * a mostrarla con sus acciones.
+ *
+ * Controles en "isla" inferior, como en la pantalla principal: nada bajo las
+ * barras del sistema. Al pulsar una entrada, se devuelve a la pantalla
+ * principal para volver a mostrarla con sus acciones.
  */
 class HistorialActivity : AppCompatActivity() {
 
@@ -25,8 +27,29 @@ class HistorialActivity : AppCompatActivity() {
         binding = ActivityHistorialBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        // Pantalla completa: la lista no queda bajo la barra de estado y la
+        // isla respeta la barra de navegación.
+        val densidad = resources.displayMetrics.density
+        ViewCompat.setOnApplyWindowInsetsListener(binding.lista) { v, insets ->
+            val barras = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(
+                0,
+                barras.top + (8 * densidad).toInt(),
+                0,
+                (140 * densidad).toInt() // hueco para que la isla no tape la última entrada
+            )
+            insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.contenedorIsla) { v, insets ->
+            val barras = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(0, 0, 0, barras.bottom + (10 * densidad).toInt())
+            insets
+        }
+
+        binding.buttonBack.setOnClickListener { finish() }
+        binding.buttonVaciar.setOnClickListener { confirmarVaciar() }
 
         entradas = Historial.cargar(this)
         adaptador = HistorialAdapter(
@@ -52,26 +75,6 @@ class HistorialActivity : AppCompatActivity() {
     private fun refrescarVacio() {
         binding.textoVacio.isVisible = entradas.isEmpty()
         binding.lista.isVisible = entradas.isNotEmpty()
-    }
-
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_historial, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            R.id.accionVaciar -> {
-                confirmarVaciar()
-                true
-            }
-            else -> super.onOptionsItemSelected(item)
-        }
     }
 
     private fun confirmarVaciar() {
