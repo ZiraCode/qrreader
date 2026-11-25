@@ -27,6 +27,8 @@
     <!-- リンクを開くときの確認 -->
     <string name="open_dialog_title">このリンクを開きますか？</string>
     <string name="open_dialog_message">アプリを離れて以下を開こうとしています：\n\n%1$s\n\nサイトが信頼できるかご確認ください。</string>
+    <string name="enlace_sospechoso">不審なリンク：開くことはできません</string>
+    <string name="aviso_dominio_internacional">このドメインは他の文字体系の文字を使っており、有名なサイトになりすましている可能性があります。</string>
 
     <!-- エラー -->
     <string name="no_app_to_open">開けるアプリがありません</string>

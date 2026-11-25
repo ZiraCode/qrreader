@@ -42,7 +42,7 @@ class HistorialAdapter(
         val b = holder.binding
         val contexto = b.root.context
         val entrada = entradas[position]
-        val esEnlace = esEnlace(entrada.texto)
+        val esEnlace = Enlaces.esEnlace(entrada.texto)
 
         // Cabecera del día: solo en la primera entrada de cada día.
         val dia = claveDia(entrada.fecha)
@@ -75,10 +75,6 @@ class HistorialAdapter(
         b.tarjeta.setOnClickListener { alPulsar(entrada) }
         b.botonBorrar.setOnClickListener { alBorrar(entrada) }
     }
-
-    private fun esEnlace(texto: String) =
-        texto.startsWith("http://", ignoreCase = true) ||
-            texto.startsWith("https://", ignoreCase = true)
 
     /** Año*1000 + día del año: identifica el día local de una fecha. */
     private fun claveDia(milis: Long): Int {

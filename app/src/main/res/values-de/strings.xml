@@ -27,6 +27,8 @@
     <!-- Sicherheitsdialog beim Öffnen von Links -->
     <string name="open_dialog_title">Diesen Link öffnen?</string>
     <string name="open_dialog_message">Sie verlassen die App und öffnen:\n\n%1$s\n\nPrüfen Sie, ob die Seite vertrauenswürdig ist.</string>
+    <string name="enlace_sospechoso">Verdächtiger Link: kann nicht geöffnet werden</string>
+    <string name="aviso_dominio_internacional">Diese Domain verwendet Buchstaben aus anderen Alphabeten und könnte eine bekannte Seite nachahmen.</string>
 
     <!-- Fehler -->
     <string name="no_app_to_open">Keine App kann dies öffnen</string>

@@ -27,6 +27,8 @@
     <!-- Dialogue de sécurité à l\'ouverture des liens -->
     <string name="open_dialog_title">Ouvrir ce lien ?</string>
     <string name="open_dialog_message">Vous allez quitter l\'application et ouvrir :\n\n%1$s\n\nVérifiez que le site est fiable.</string>
+    <string name="enlace_sospechoso">Lien suspect : impossible de l\'ouvrir</string>
+    <string name="aviso_dominio_internacional">Ce domaine utilise des lettres d\'autres alphabets et pourrait imiter un site connu.</string>
 
     <!-- Erreurs -->
     <string name="no_app_to_open">Aucune application ne peut l\'ouvrir</string>

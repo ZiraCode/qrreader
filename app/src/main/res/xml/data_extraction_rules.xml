@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  El historial puede contener datos sensibles (claves de Wi-Fi, secretos de
+  doble factor...), así que no sale del móvil: ni en la copia de seguridad
+  en la nube ni al pasar los datos a un móvil nuevo (Android 12 y posteriores).
+  En Android 11 y anteriores lo impide android:allowBackup="false".
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="historial.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="historial.xml" />
+    </device-transfer>
+</data-extraction-rules>

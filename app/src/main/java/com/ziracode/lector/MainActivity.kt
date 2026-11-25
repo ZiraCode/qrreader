@@ -171,7 +171,19 @@ class MainActivity : AppCompatActivity() {
         }
         binding.buttonScan.setOnClickListener { capturarYAnalizar() }
 
+        // Si la pantalla se ha recreado (giro, modo oscuro, idioma...) con un
+        // resultado a la vista, se vuelve a mostrar sin reactivar la cámara:
+        // así no se pierde ni se vuelve a leer (ni a guardar) el mismo código.
+        savedInstanceState?.getString(ESTADO_RESULTADO)?.let { mostrarDesdeHistorial(it) }
+
         if (hasCameraPermission()) startCamera() else askPermission()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (binding.resultPanel.isVisible) {
+            currentResult?.let { outState.putString(ESTADO_RESULTADO, it) }
+        }
     }
 
     override fun onDestroy() {
@@ -222,17 +234,43 @@ class MainActivity : AppCompatActivity() {
         providerFuture.addListener({
             try {
                 cameraProvider = providerFuture.get()
-                bindCamera()
-            } catch (_: Exception) {
-                // Sin cámara disponible o error del proveedor.
-                showPermissionPanel()
-                Toast.makeText(this, R.string.camera_error, Toast.LENGTH_LONG).show()
+                // Con un resultado en pantalla, la cámara espera a "Escanear otro".
+                if (!binding.resultPanel.isVisible) bindCamera()
+            } catch (e: Exception) {
+                // Error del proveedor de cámara.
+                Log.w(TAG, "No se pudo obtener el proveedor de cámara", e)
+                mostrarErrorCamara()
             }
         }, ContextCompat.getMainExecutor(this))
     }
 
+    private fun mostrarErrorCamara() {
+        showPermissionPanel()
+        Toast.makeText(this, R.string.camera_error, Toast.LENGTH_LONG).show()
+    }
+
+    /**
+     * Cámara trasera o, si el equipo no tiene (algunas tablets y Chromebooks),
+     * la frontal. Null si no hay ninguna.
+     */
+    private fun elegirCamara(provider: ProcessCameraProvider): CameraSelector? = try {
+        when {
+            provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) -> CameraSelector.DEFAULT_BACK_CAMERA
+            provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) -> CameraSelector.DEFAULT_FRONT_CAMERA
+            else -> null
+        }
+    } catch (e: Exception) {
+        Log.w(TAG, "No se pudo consultar las cámaras", e)
+        null
+    }
+
     private fun bindCamera() {
         val provider = cameraProvider ?: return
+        val selector = elegirCamara(provider)
+        if (selector == null) {
+            mostrarErrorCamara()
+            return
+        }
         val preview = Preview.Builder().build().also {
             it.setSurfaceProvider(binding.previewView.surfaceProvider)
         }
@@ -258,9 +296,15 @@ class MainActivity : AppCompatActivity() {
             .also { it.setAnalyzer(cameraExecutor, QrCodeAnalyzer(::onCodeRead, aspectoVista)) }
 
         provider.unbindAll()
-        camera = provider.bindToLifecycle(
-            this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis
-        )
+        camera = try {
+            provider.bindToLifecycle(this, selector, preview, analysis)
+        } catch (e: Exception) {
+            // Cámara ocupada por otra app, desconectada o no compatible.
+            Log.w(TAG, "No se pudo activar la cámara", e)
+            camera = null
+            mostrarErrorCamara()
+            return
+        }
         torchOn = false
         zoomLineal = 0f
         camera?.cameraControl?.setLinearZoom(0f)
@@ -301,18 +345,27 @@ class MainActivity : AppCompatActivity() {
     private fun showResult(text: String) {
         binding.resultText.text = text
         binding.resultText.scrollTo(0, 0)
-        val isUrl = text.startsWith("http://", ignoreCase = true) ||
-            text.startsWith("https://", ignoreCase = true)
+        val pareceEnlace = Enlaces.esEnlace(text)
+        // Solo se puede abrir un enlace sin ambigüedades (ver Enlaces); el
+        // dominio se muestra en ASCII para que no se pueda imitar otro.
+        val dominio = Enlaces.dominioSeguro(text)
+        val isUrl = dominio != null
 
         // Cabecera: tipo de código y, si es un enlace, su dominio.
-        binding.resultTitle.setText(if (isUrl) R.string.type_link else R.string.type_text)
-        binding.resultIcono.setImageResource(if (isUrl) R.drawable.ic_enlace else R.drawable.ic_texto)
-        val dominio = if (isUrl) Uri.parse(text).host else null
-        binding.resultSubtitulo.text = dominio ?: ""
-        binding.resultSubtitulo.isVisible = dominio != null
+        binding.resultTitle.setText(if (pareceEnlace) R.string.type_link else R.string.type_text)
+        binding.resultIcono.setImageResource(
+            if (pareceEnlace) R.drawable.ic_enlace else R.drawable.ic_texto
+        )
+        val subtitulo = when {
+            dominio != null -> dominio
+            pareceEnlace -> getString(R.string.enlace_sospechoso)
+            else -> null
+        }
+        binding.resultSubtitulo.text = subtitulo ?: ""
+        binding.resultSubtitulo.isVisible = subtitulo != null
 
-        // Acción principal (botón grande): "Abrir" si es un enlace; si no, "Copiar".
-        // Con "Copiar" como principal, el icono de copiar sobra.
+        // Acción principal (botón grande): "Abrir" si es un enlace seguro;
+        // si no, "Copiar". Con "Copiar" como principal, el icono de copiar sobra.
         binding.buttonCopy.isVisible = isUrl
         if (isUrl) {
             binding.buttonOpen.setText(R.string.open)
@@ -338,7 +391,13 @@ class MainActivity : AppCompatActivity() {
         currentResult = null
         binding.resultPanel.isVisible = false
         binding.velo.isVisible = false
-        bindCamera()
+        if (!hasCameraPermission()) {
+            askPermission()
+        } else if (cameraProvider == null) {
+            startCamera()
+        } else {
+            bindCamera()
+        }
     }
 
     // ----- Escaneo manual (botón central de la isla) -----
@@ -467,18 +526,27 @@ class MainActivity : AppCompatActivity() {
 
     private fun confirmOpenUrl() {
         val text = currentResult ?: return
-        val host = Uri.parse(text).host ?: text
+        val dominio = Enlaces.dominioSeguro(text) ?: return
+        var mensaje = getString(R.string.open_dialog_message, dominio)
+        if (Enlaces.esInternacional(dominio)) {
+            mensaje += "\n\n" + getString(R.string.aviso_dominio_internacional)
+        }
         AlertDialog.Builder(this)
             .setTitle(R.string.open_dialog_title)
-            .setMessage(getString(R.string.open_dialog_message, host))
+            .setMessage(mensaje)
             .setPositiveButton(R.string.open) { _, _ -> openUrl(text) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
     private fun openUrl(url: String) {
+        if (Enlaces.dominioSeguro(url) == null) return
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            // BROWSABLE: solo apps preparadas para abrir enlaces de la web.
+            startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+            )
         } catch (_: Exception) {
             Toast.makeText(this, R.string.no_app_to_open, Toast.LENGTH_SHORT).show()
         }
@@ -516,6 +584,10 @@ class MainActivity : AppCompatActivity() {
         )
         boton.backgroundTintList = ColorStateList.valueOf(fondo)
         boton.iconTint = ColorStateList.valueOf(icono)
+    }
+
+    private companion object {
+        const val ESTADO_RESULTADO = "resultado"
     }
 
     // ----- Avisos al detectar un código -----

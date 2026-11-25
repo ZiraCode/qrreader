@@ -28,6 +28,8 @@
     <!-- Security dialog when opening links -->
     <string name="open_dialog_title">Open this link?</string>
     <string name="open_dialog_message">You are about to leave the app and open:\n\n%1$s\n\nMake sure the site is trustworthy.</string>
+    <string name="enlace_sospechoso">Suspicious link: it can\'t be opened</string>
+    <string name="aviso_dominio_internacional">This domain uses letters from other alphabets and could be imitating a well-known site.</string>
 
     <!-- Errors -->
     <string name="no_app_to_open">No app can open this</string>

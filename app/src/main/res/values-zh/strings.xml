@@ -27,6 +27,8 @@
     <!-- 打开链接时的安全提示 -->
     <string name="open_dialog_title">打开此链接？</string>
     <string name="open_dialog_message">您即将离开应用并打开：\n\n%1$s\n\n请确认该网站可信。</string>
+    <string name="enlace_sospechoso">可疑链接：无法打开</string>
+    <string name="aviso_dominio_internacional">该域名使用了其他字母表中的字母，可能在冒充知名网站。</string>
 
     <!-- 错误 -->
     <string name="no_app_to_open">没有应用可以打开它</string>

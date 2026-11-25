@@ -57,4 +57,7 @@ dependencies {
 
     // Decodificación de QR: ZXing core (Apache-2.0), sin red
     implementation("com.google.zxing:core:3.5.4")
+
+    // Tests unitarios en la JVM
+    testImplementation("junit:junit:4.13.2")
 }
