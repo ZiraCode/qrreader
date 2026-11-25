@@ -31,4 +31,16 @@
     <string name="no_app_to_open">No hay ninguna app que pueda abrirlo</string>
     <string name="camera_error">No se ha podido iniciar la cámara</string>
     <string name="error_generic">Ha ocurrido un error</string>
+
+    <!-- Historial -->
+    <string name="historial">Historial</string>
+    <string name="volver">Volver</string>
+    <string name="escanear_imagen">Escanear una imagen de la galería</string>
+    <string name="historial_vacio">Todavía no has escaneado ningún código</string>
+    <string name="vaciar_historial">Vaciar historial</string>
+    <string name="vaciar_confirmar_titulo">¿Borrar todo el historial?</string>
+    <string name="vaciar_confirmar_mensaje">Se borrarán los %1$d códigos guardados en este móvil. Esta acción no se puede deshacer.</string>
+    <string name="vaciar_aceptar">Borrar</string>
+    <string name="borrar_entrada">Borrar esta entrada</string>
+    <string name="imagen_sin_codigo">No se ha encontrado ningún código QR en la imagen</string>
 </resources>

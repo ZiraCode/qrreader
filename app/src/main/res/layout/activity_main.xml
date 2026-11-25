@@ -37,6 +37,28 @@
         android:visibility="gone"
         app:icon="@drawable/ic_torch" />
 
+    <!-- Historial de códigos leídos -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonHistory"
+        style="@style/Widget.Material3.Button.IconButton.Filled"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|start"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/historial"
+        app:icon="@drawable/ic_historial" />
+
+    <!-- Escanear un QR desde una imagen de la galería -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonGallery"
+        style="@style/Widget.Material3.Button.IconButton.Filled"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/escanear_imagen"
+        app:icon="@drawable/ic_galeria" />
+
     <!-- Panel que explica el permiso de cámara (visible solo si falta el permiso) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/permissionPanel"

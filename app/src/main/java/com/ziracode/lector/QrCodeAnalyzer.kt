@@ -12,6 +12,15 @@ import com.google.zxing.NotFoundException
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 
+/**
+ * Pistas de decodificación compartidas entre la cámara y la galería:
+ * solo códigos QR, con esfuerzo extra para códigos difíciles.
+ */
+internal val PISTAS_DECODIFICACION: Map<DecodeHintType, Any> = mapOf(
+    DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+    DecodeHintType.TRY_HARDER to true
+)
+
 private const val TAG = "QrCodeAnalyzer"
 
 /**
@@ -23,12 +32,7 @@ private const val TAG = "QrCodeAnalyzer"
 class QrCodeAnalyzer(private val onCodeRead: (String) -> Unit) : ImageAnalysis.Analyzer {
 
     private val reader = MultiFormatReader().apply {
-        setHints(
-            mapOf(
-                DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
-                DecodeHintType.TRY_HARDER to true
-            )
-        )
+        setHints(PISTAS_DECODIFICACION)
     }
 
     override fun analyze(image: ImageProxy) {
@@ -49,9 +53,13 @@ class QrCodeAnalyzer(private val onCodeRead: (String) -> Unit) : ImageAnalysis.A
     }
 
     /**
-     * Extrae la matriz de luminancia (Y) del fotograma, descarta el relleno
-     * de cada fila si lo hay y la orienta según la rotación de la cámara
-     * para que ZXing la lea correctamente.
+     * Extrae la matriz de luminancia (Y) del fotograma, descartando el relleno
+     * de cada fila si lo hay.
+     *
+     * No hace falta enderezar el fotograma: ZXing detecta códigos QR girados
+     * (90/180/270) por sí mismo a partir de los patrones de posición.
+     * (Ojo: PlanarYUVLuminanceSource no soporta rotateCounterClockwise():
+     * lanzaría UnsupportedOperationException en cada fotograma.)
      */
     private fun luminanceSource(image: ImageProxy): LuminanceSource? {
         val width = image.width
@@ -79,10 +87,6 @@ class QrCodeAnalyzer(private val onCodeRead: (String) -> Unit) : ImageAnalysis.A
             }
         }
 
-        // ZXing detecta códigos QR girados (90/180/270) por sí mismo a partir de los
-        // patrones de posición, así que no hace falta enderezar el fotograma.
-        // (Ojo: PlanarYUVLuminanceSource no soporta rotateCounterClockwise():
-        // lanzaría UnsupportedOperationException en cada fotograma.)
         return PlanarYUVLuminanceSource(data, width, height, 0, 0, width, height, false)
     }
 }

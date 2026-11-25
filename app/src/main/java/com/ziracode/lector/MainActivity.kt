@@ -6,6 +6,9 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,8 +17,10 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
 import android.util.Size
+import android.view.ScaleGestureDetector
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -28,6 +33,11 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.NotFoundException
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.HybridBinarizer
 import com.ziracode.lector.databinding.ActivityMainBinding
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -35,22 +45,40 @@ import java.util.concurrent.Executors
 /**
  * Pantalla única: cámara en directo + lectura de códigos QR con ZXing.
  *
- * Sin Internet, sin anuncios: el único permiso que pide es la cámara
- * (y la vibración, para avisar cuando lee un código).
+ * Sin Internet, sin anuncios: los únicos permisos son la cámara y la
+ * vibración. El historial se guarda solo en el móvil.
  */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var cameraExecutor: ExecutorService
+    private lateinit var detectorZoom: ScaleGestureDetector
 
     private var cameraProvider: ProcessCameraProvider? = null
     private var camera: Camera? = null
     private var currentResult: String? = null
     private var torchOn = false
+    private var zoom = 1f
+    private var toneGenerator: ToneGenerator? = null
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) startCamera() else showPermissionPanel()
+        }
+
+    /** Vuelve de HistorialActivity con una entrada elegida. */
+    private val selectorHistorial =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
+            val texto = resultado.data?.getStringExtra(HistorialActivity.EXTRA_TEXTO)
+            if (resultado.resultCode == RESULT_OK && texto != null) {
+                mostrarDesdeHistorial(texto)
+            }
+        }
+
+    /** Selector de imágenes del sistema (no requiere permisos de almacenamiento). */
+    private val selectorImagen =
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) decodificarImagen(uri)
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,6 +90,24 @@ class MainActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         cameraExecutor = Executors.newSingleThreadExecutor()
 
+        // Zoom con gesto de pellizco sobre la vista de la cámara.
+        detectorZoom = ScaleGestureDetector(
+            this,
+            object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                override fun onScale(detector: ScaleGestureDetector): Boolean {
+                    val camara = camera ?: return false
+                    val maximo = camara.cameraInfo.zoomState.value?.maxZoomRatio ?: 1f
+                    zoom = (zoom * detector.scaleFactor).coerceIn(1f, maximo)
+                    camara.cameraControl.setZoomRatio(zoom)
+                    return true
+                }
+            }
+        )
+        binding.previewView.setOnTouchListener { _, evento ->
+            detectorZoom.onTouchEvent(evento)
+            true
+        }
+
         binding.buttonGrantPermission.setOnClickListener { askPermission() }
         binding.buttonOpenSettings.setOnClickListener { openAppSettings() }
         binding.buttonCopy.setOnClickListener { copyResult() }
@@ -69,6 +115,16 @@ class MainActivity : AppCompatActivity() {
         binding.buttonShare.setOnClickListener { shareResult() }
         binding.buttonScanAnother.setOnClickListener { resumeScanning() }
         binding.buttonTorch.setOnClickListener { toggleTorch() }
+        binding.buttonHistory.setOnClickListener {
+            selectorHistorial.launch(Intent(this, HistorialActivity::class.java))
+        }
+        binding.buttonGallery.setOnClickListener {
+            selectorImagen.launch(
+                PickVisualMediaRequest.Builder()
+                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    .build()
+            )
+        }
 
         if (hasCameraPermission()) startCamera() else askPermission()
     }
@@ -76,6 +132,8 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         cameraExecutor.shutdown()
+        toneGenerator?.release()
+        toneGenerator = null
     }
 
     // ----- Permisos -----
@@ -152,8 +210,10 @@ class MainActivity : AppCompatActivity() {
             this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis
         )
         torchOn = false
+        zoom = 1f
         binding.buttonTorch.contentDescription = getString(R.string.torch_on)
         binding.buttonTorch.isVisible = camera?.cameraInfo?.hasFlashUnit() == true
+        binding.buttonGallery.isVisible = true
         binding.hintText.isVisible = true
     }
 
@@ -163,15 +223,25 @@ class MainActivity : AppCompatActivity() {
      * Llega desde el hilo del analizador: pasamos al hilo principal.
      */
     private fun onCodeRead(text: String) {
-        runOnUiThread {
-            if (text == currentResult) return@runOnUiThread
-            currentResult = text
-            vibrate()
-            // Paramos la cámara mientras se muestra el resultado: ahorra batería
-            // y garantiza que no se graba nada.
-            cameraProvider?.unbindAll()
-            showResult(text)
-        }
+        runOnUiThread { procesarResultado(text) }
+    }
+
+    private fun procesarResultado(texto: String) {
+        if (texto == currentResult) return
+        currentResult = texto
+        Historial.anadir(this, texto)
+        vibrate()
+        beep()
+        // Paramos la cámara mientras se muestra el resultado: ahorra batería
+        // y garantiza que no se graba nada.
+        cameraProvider?.unbindAll()
+        showResult(texto)
+    }
+
+    private fun mostrarDesdeHistorial(texto: String) {
+        currentResult = texto
+        cameraProvider?.unbindAll()
+        showResult(texto)
     }
 
     private fun showResult(text: String) {
@@ -181,6 +251,7 @@ class MainActivity : AppCompatActivity() {
         binding.buttonOpen.isVisible = isUrl
         binding.hintText.isVisible = false
         binding.buttonTorch.isVisible = false
+        binding.buttonGallery.isVisible = false
         binding.resultPanel.isVisible = true
         // Avisa a TalkBack de que hay un resultado nuevo.
         // (API marcada como obsoleta desde la 33, pero sigue siendo la forma
@@ -193,6 +264,61 @@ class MainActivity : AppCompatActivity() {
         currentResult = null
         binding.resultPanel.isVisible = false
         bindCamera()
+    }
+
+    // ----- Escanear una imagen de la galería -----
+
+    /**
+     * Decodifica un QR de una imagen elegida de la galería (por ejemplo,
+     * una foto o captura que alguien le ha mandado).
+     */
+    private fun decodificarImagen(uri: Uri) {
+        cameraExecutor.execute {
+            val texto = try {
+                decodificarBitmap(uri)
+            } catch (_: Exception) {
+                null
+            }
+            runOnUiThread {
+                if (texto != null) {
+                    procesarResultado(texto)
+                } else {
+                    Toast.makeText(this, R.string.imagen_sin_codigo, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun decodificarBitmap(uri: Uri): String? {
+        // Primera pasada: solo para conocer el tamaño y muestrear si es enorme.
+        val soloTamano = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, soloTamano)
+        } ?: return null
+        if (soloTamano.outWidth <= 0 || soloTamano.outHeight <= 0) return null
+
+        var muestra = 1
+        while (maxOf(soloTamano.outWidth, soloTamano.outHeight) / muestra > 2048) muestra *= 2
+
+        val opciones = BitmapFactory.Options().apply { inSampleSize = muestra }
+        val bitmap = contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, opciones)
+        } ?: return null
+
+        val ancho = bitmap.width
+        val alto = bitmap.height
+        val pixeles = IntArray(ancho * alto)
+        bitmap.getPixels(pixeles, 0, ancho, 0, 0, ancho, alto)
+        bitmap.recycle()
+
+        val lector = MultiFormatReader().apply { setHints(PISTAS_DECODIFICACION) }
+        return try {
+            lector.decodeWithState(
+                BinaryBitmap(HybridBinarizer(RGBLuminanceSource(ancho, alto, pixeles)))
+            ).text
+        } catch (_: NotFoundException) {
+            null
+        }
     }
 
     // ----- Acciones sobre el resultado -----
@@ -244,7 +370,7 @@ class MainActivity : AppCompatActivity() {
             getString(if (torchOn) R.string.torch_off else R.string.torch_on)
     }
 
-    // ----- Vibración (aviso al leer un código) -----
+    // ----- Avisos al detectar un código -----
 
     private fun vibrate() {
         try {
@@ -265,6 +391,23 @@ class MainActivity : AppCompatActivity() {
             }
         } catch (_: Exception) {
             // Si el móvil no tiene vibrador, no pasa nada.
+        }
+    }
+
+    /**
+     * Pitido corto con el tono del sistema (no añade ningún recurso ni permiso).
+     * Respeta el modo silencio y el de vibración.
+     */
+    private fun beep() {
+        try {
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+            if (toneGenerator == null) {
+                toneGenerator = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
+            }
+            toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 150)
+        } catch (_: Exception) {
+            // Sin sonido: no pasa nada, queda la vibración.
         }
     }
 }
