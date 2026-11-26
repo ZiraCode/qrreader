@@ -591,7 +591,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
-        const val KEY_RESULT = "resultado"
+        const val KEY_RESULT = "result"
     }
 
     // ----- Feedback when a code is detected -----

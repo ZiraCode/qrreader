@@ -15,8 +15,8 @@ data class HistoryEntry(val text: String, val time: Long)
  */
 object History {
 
-    private const val PREFS_NAME = "historial" // stored name kept for data compatibility
-    private const val KEY = "entradas" // stored key kept for data compatibility
+    private const val PREFS_NAME = "history"
+    private const val KEY = "entries"
     private const val MAX_ENTRIES = 50
 
     fun load(context: Context): MutableList<HistoryEntry> {
@@ -27,7 +27,7 @@ object History {
             val list = ArrayList<HistoryEntry>(array.length())
             for (i in 0 until array.length()) {
                 val obj = array.getJSONObject(i)
-                list.add(HistoryEntry(obj.getString("t"), obj.getLong("f")))
+                list.add(HistoryEntry(obj.getString("text"), obj.getLong("time")))
             }
             list
         } catch (_: Exception) {
@@ -38,7 +38,7 @@ object History {
     fun save(context: Context, entries: List<HistoryEntry>) {
         val array = JSONArray()
         for (e in entries.take(MAX_ENTRIES)) {
-            array.put(JSONObject().put("t", e.text).put("f", e.time))
+            array.put(JSONObject().put("text", e.text).put("time", e.time))
         }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()

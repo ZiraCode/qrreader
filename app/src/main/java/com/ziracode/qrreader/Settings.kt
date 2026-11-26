@@ -10,12 +10,9 @@ import android.content.Context
  */
 object Settings {
 
-    // stored name kept for data compatibility
-    private const val PREFS_NAME = "ajustes"
-    // stored name kept for data compatibility
-    private const val KEY_VIBRATE = "vibrar"
-    // stored name kept for data compatibility
-    private const val KEY_SOUND = "sonido"
+    private const val PREFS_NAME = "settings"
+    private const val KEY_VIBRATE = "vibrate"
+    private const val KEY_SOUND = "sound"
 
     /** Vibration when a code is detected. Enabled by default. */
     fun vibrationEnabled(context: Context): Boolean =

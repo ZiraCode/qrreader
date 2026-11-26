@@ -79,7 +79,6 @@ class HistoryActivity : AppCompatActivity() {
     }
 
     companion object {
-        // Stored extra name kept for data compatibility.
-        const val EXTRA_TEXT = "texto"
+        const val EXTRA_TEXT = "text"
     }
 }
