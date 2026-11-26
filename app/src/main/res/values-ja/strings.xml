@@ -1,22 +1,22 @@
 <resources>
     <string name="app_name">QRリーダー</string>
 
-    <!-- スキャン -->
+    <!-- Scanning -->
     <string name="hint_aim">QRコードに向けてください</string>
     <string name="torch_on">ライトをつける</string>
     <string name="torch_off">ライトを消す</string>
 
-    <!-- カメラの権限 -->
+    <!-- Camera permission -->
     <string name="permission_title">カメラの権限</string>
     <string name="permission_text">QRコードを読み取るには、カメラの使用が必要です。画像はお使いのスマートフォン上でのみ処理され、録画もインターネットへの送信も行われません。</string>
     <string name="grant_permission">カメラの使用を許可</string>
     <string name="open_settings">設定を開く</string>
     <string name="permission_denied_hint">以前に権限を拒否した場合は、「設定 → アプリ → QRリーダー → 権限」で有効にしてください。</string>
 
-    <!-- 結果 -->
+    <!-- Result -->
     <string name="result_title">読み取ったコード</string>
-    <string name="escanear">今すぐスキャン</string>
-    <string name="captura_sin_codigo">コードが検出されませんでした。近づくか、指で拡大してください。</string>
+    <string name="scan_now">今すぐスキャン</string>
+    <string name="no_code_detected">コードが検出されませんでした。近づくか、指で拡大してください。</string>
     <string name="copy">コピー</string>
     <string name="open">開く</string>
     <string name="share">共有</string>
@@ -24,45 +24,45 @@
     <string name="copied">コピーしました</string>
     <string name="clipboard_label">読み取ったQRコード</string>
 
-    <!-- リンクを開くときの確認 -->
+    <!-- Security dialog when opening links -->
     <string name="open_dialog_title">このリンクを開きますか？</string>
     <string name="open_dialog_message">アプリを離れて以下を開こうとしています：\n\n%1$s\n\nサイトが信頼できるかご確認ください。</string>
-    <string name="enlace_sospechoso">不審なリンク：開くことはできません</string>
-    <string name="aviso_dominio_internacional">このドメインは他の文字体系の文字を使っており、有名なサイトになりすましている可能性があります。</string>
+    <string name="suspicious_link">不審なリンク：開くことはできません</string>
+    <string name="internationalized_domain_warning">このドメインは他の文字体系の文字を使っており、有名なサイトになりすましている可能性があります。</string>
 
-    <!-- エラー -->
+    <!-- Errors -->
     <string name="no_app_to_open">開けるアプリがありません</string>
     <string name="camera_error">カメラを起動できませんでした</string>
     <string name="error_generic">エラーが発生しました</string>
 
-    <!-- 履歴 -->
-    <string name="historial">履歴</string>
-    <string name="volver">戻る</string>
-    <string name="escanear_imagen">ギャラリーの画像をスキャン</string>
-    <string name="historial_vacio">まだコードをスキャンしていません</string>
-    <string name="vaciar_historial">履歴を消去</string>
-    <string name="vaciar_confirmar_titulo">履歴をすべて削除しますか？</string>
-    <string name="vaciar_confirmar_mensaje">このスマートフォンに保存された %1$d 件のコードが削除されます。この操作は取り消せません。</string>
-    <string name="vaciar_aceptar">削除</string>
-    <string name="borrar_entrada">この項目を削除</string>
-    <string name="imagen_sin_codigo">画像にQRコードが見つかりませんでした</string>
-    <!-- Rediseño (estilo C) -->
+    <!-- History -->
+    <string name="history">履歴</string>
+    <string name="back">戻る</string>
+    <string name="scan_from_gallery">ギャラリーの画像をスキャン</string>
+    <string name="history_empty">まだコードをスキャンしていません</string>
+    <string name="clear_history">履歴を消去</string>
+    <string name="clear_confirm_title">履歴をすべて削除しますか？</string>
+    <string name="clear_confirm_message">このスマートフォンに保存された %1$d 件のコードが削除されます。この操作は取り消せません。</string>
+    <string name="clear_confirm_accept">削除</string>
+    <string name="delete_entry">この項目を削除</string>
+    <string name="image_no_code">画像にQRコードが見つかりませんでした</string>
+    <!-- Redesign (style C) -->
     <string name="type_link">リンク</string>
     <string name="type_text">テキスト</string>
     <string name="scan_short">スキャン</string>
-    <string name="hoy">今日</string>
-    <string name="ayer">昨日</string>
-    <string name="historial_tipo_hora">%1$s · %2$s</string>
-    <plurals name="historial_contador">
+    <string name="today">今日</string>
+    <string name="yesterday">昨日</string>
+    <string name="history_type_time">%1$s · %2$s</string>
+    <plurals name="history_count">
         <item quantity="one">この端末に %1$d 件のコードを保存</item>
         <item quantity="other">この端末に %1$d 件のコードを保存</item>
     </plurals>
-    <!-- 設定 -->
-    <string name="ajustes">設定</string>
-    <string name="vibrar">バイブレーション</string>
-    <string name="sonido">サウンド</string>
-    <string name="privacidad">プライバシーポリシー</string>
-    <string name="acerca_de">このアプリについて</string>
-    <string name="acerca_texto">QRリーダーはZiracodeが開発した、無料で広告のないアプリです。インターネットなしで動作します。スキャンした内容はすべて端末上で処理され、外部に送信されることはありません。</string>
+    <!-- Settings -->
+    <string name="settings">設定</string>
+    <string name="vibration">バイブレーション</string>
+    <string name="sound">サウンド</string>
+    <string name="privacy_policy">プライバシーポリシー</string>
+    <string name="about">このアプリについて</string>
+    <string name="about_text">QRリーダーはZiracodeが開発した、無料で広告のないアプリです。インターネットなしで動作します。スキャンした内容はすべて端末上で処理され、外部に送信されることはありません。</string>
     <string name="version">バージョン %1$s</string>
 </resources>

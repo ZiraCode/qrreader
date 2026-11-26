@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo "Código leído": tres patrones de posición de QR y una marca de verificación sobre círculo menta. -->
+<!-- "Scanned code" logo: three QR finder patterns and a check mark on a mint circle. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Reducido al 80 % para que todo quepa en la zona segura (círculo de 66 dp) -->
+    <!-- Scaled down to 80% so everything fits in the safe zone (66 dp circle) -->
     <group
         android:pivotX="54"
         android:pivotY="54"

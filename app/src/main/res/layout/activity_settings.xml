@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ajustes, con el mismo lenguaje visual que el historial: tarjetas
-      agrupadas con las esquinas exteriores redondeadas (20dp) e interiores
-      casi rectas (4dp), e iconos en cuadros redondeados. La raíz usa
-      fitsSystemWindows para que el sistema reserve el espacio de las barras. -->
+<!-- Settings, with the same visual language as the history: grouped cards
+     with rounded outer corners (20dp) and nearly straight inner ones (4dp),
+     plus icons in rounded squares. The root uses fitsSystemWindows so the
+     system reserves the space for the bars. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -15,7 +15,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Barra superior: volver -->
+        <!-- Top bar: back -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -30,13 +30,13 @@
                 style="@style/Widget.Material3.Button.IconButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:contentDescription="@string/volver"
-                android:tooltipText="@string/volver"
-                app:icon="@drawable/ic_atras"
+                android:contentDescription="@string/back"
+                android:tooltipText="@string/back"
+                app:icon="@drawable/ic_back"
                 app:iconTint="?attr/colorOnSurface" />
         </LinearLayout>
 
-        <!-- Título grande -->
+        <!-- Large title -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -44,7 +44,7 @@
             android:accessibilityHeading="true"
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
-            android:text="@string/ajustes"
+            android:text="@string/settings"
             android:textAppearance="?attr/textAppearanceHeadlineLarge"
             android:textColor="?attr/colorOnSurface" />
 
@@ -56,16 +56,16 @@
             android:paddingTop="12dp"
             android:paddingEnd="16dp">
 
-            <!-- Vibración y sonido: grupo de dos tarjetas, como las entradas
-                 de un mismo día en el historial. -->
+            <!-- Vibration and sound: group of two cards, like the entries of
+                 a single day in the history. -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/tarjetaVibrar"
+                android:id="@+id/vibrationCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="2dp"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
                 app:cardElevation="0dp"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Lector.TarjetaGrupoPrimera"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.QrReader.CardGroupFirst"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
@@ -82,10 +82,10 @@
                     <ImageView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/fondo_icono_tipo"
+                        android:background="@drawable/type_icon_background"
                         android:importantForAccessibility="no"
                         android:padding="7dp"
-                        android:src="@drawable/ic_vibracion"
+                        android:src="@drawable/ic_vibration"
                         app:tint="?attr/colorPrimary" />
 
                     <TextView
@@ -93,28 +93,28 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
-                        android:labelFor="@id/switchVibrar"
-                        android:text="@string/vibrar"
+                        android:labelFor="@id/vibrationSwitch"
+                        android:text="@string/vibration"
                         android:textAppearance="?attr/textAppearanceBodyLarge"
                         android:textColor="?attr/colorOnSurface" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switchVibrar"
+                        android:id="@+id/vibrationSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Tarjeta de sonido -->
+            <!-- Sound card -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/tarjetaSonido"
+                android:id="@+id/soundCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="2dp"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
                 app:cardElevation="0dp"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Lector.TarjetaGrupoUltima"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.QrReader.CardGroupLast"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
@@ -131,10 +131,10 @@
                     <ImageView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/fondo_icono_tipo"
+                        android:background="@drawable/type_icon_background"
                         android:importantForAccessibility="no"
                         android:padding="7dp"
-                        android:src="@drawable/ic_sonido"
+                        android:src="@drawable/ic_sound"
                         app:tint="?attr/colorPrimary" />
 
                     <TextView
@@ -142,23 +142,23 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
-                        android:labelFor="@id/switchSonido"
-                        android:text="@string/sonido"
+                        android:labelFor="@id/soundSwitch"
+                        android:text="@string/sound"
                         android:textAppearance="?attr/textAppearanceBodyLarge"
                         android:textColor="?attr/colorOnSurface" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switchSonido"
+                        android:id="@+id/soundSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Política de privacidad y "acerca de": grupo de dos tarjetas,
-                 como las entradas de un mismo día en el historial. -->
+            <!-- Privacy policy and "about": group of two cards, like the
+                 entries of a single day in the history. -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/tarjetaPrivacidad"
+                android:id="@+id/privacyCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -167,7 +167,7 @@
                 android:focusable="true"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
                 app:cardElevation="0dp"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Lector.TarjetaGrupoPrimera"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.QrReader.CardGroupFirst"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
@@ -184,10 +184,10 @@
                     <ImageView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/fondo_icono_tipo"
+                        android:background="@drawable/type_icon_background"
                         android:importantForAccessibility="no"
                         android:padding="7dp"
-                        android:src="@drawable/ic_privacidad"
+                        android:src="@drawable/ic_privacy"
                         app:tint="?attr/colorPrimary" />
 
                     <TextView
@@ -195,14 +195,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
-                        android:text="@string/privacidad"
+                        android:text="@string/privacy_policy"
                         android:textAppearance="?attr/textAppearanceBodyLarge"
                         android:textColor="?attr/colorOnSurface" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/tarjetaAcerca"
+                android:id="@+id/aboutCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="2dp"
@@ -210,7 +210,7 @@
                 android:focusable="true"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
                 app:cardElevation="0dp"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Lector.TarjetaGrupoUltima"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.QrReader.CardGroupLast"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
@@ -227,10 +227,10 @@
                     <ImageView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/fondo_icono_tipo"
+                        android:background="@drawable/type_icon_background"
                         android:importantForAccessibility="no"
                         android:padding="7dp"
-                        android:src="@drawable/ic_acerca"
+                        android:src="@drawable/ic_about"
                         app:tint="?attr/colorPrimary" />
 
                     <TextView
@@ -238,7 +238,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
-                        android:text="@string/acerca_de"
+                        android:text="@string/about"
                         android:textAppearance="?attr/textAppearanceBodyLarge"
                         android:textColor="?attr/colorOnSurface" />
                 </LinearLayout>

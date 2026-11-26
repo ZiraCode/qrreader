@@ -1,7 +1,7 @@
 <resources>
-    <!-- Tema Material 3, claro y oscuro automáticos, sin barra de acción.
-         Colores propios a partir del verde del icono de la app. -->
-    <style name="Theme.Lector" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Material 3 theme, automatic light and dark, no action bar.
+         Own colors built from the app icon green. -->
+    <style name="Theme.QrReader" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_primary</item>
         <item name="colorOnPrimary">@color/md_on_primary</item>
         <item name="colorPrimaryContainer">@color/md_primary_container</item>
@@ -23,26 +23,26 @@
         <item name="android:colorBackground">@color/md_surface</item>
     </style>
 
-    <!-- Botones de icono sobre la cámara (barra flotante) -->
-    <style name="Widget.Lector.BotonCamara" parent="Widget.Material3.Button.IconButton">
-        <item name="iconTint">@color/camara_icono</item>
+    <!-- Icon buttons over the camera (floating bar) -->
+    <style name="Widget.QrReader.CameraButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/camera_icon</item>
         <item name="iconSize">24dp</item>
         <item name="rippleColor">#33FFFFFF</item>
     </style>
 
-    <!-- Botones de icono tonales de la hoja de resultado -->
-    <style name="Widget.Lector.BotonAccion" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+    <!-- Tonal icon buttons of the result bottom sheet -->
+    <style name="Widget.QrReader.ActionButton" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
         <item name="iconSize">22dp</item>
     </style>
 
-    <!-- FAB grande de escanear: cuadrado redondeado (Material 3 Expressive) -->
-    <style name="ShapeAppearance.Lector.FabGrande" parent="">
+    <!-- Big scan FAB: rounded square (Material 3 Expressive) -->
+    <style name="ShapeAppearance.QrReader.BigFab" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">24dp</item>
     </style>
 
-    <!-- Hoja inferior: solo esquinas superiores redondeadas -->
-    <style name="ShapeAppearance.Lector.HojaInferior" parent="">
+    <!-- Bottom sheet: only top corners rounded -->
+    <style name="ShapeAppearance.QrReader.BottomSheet" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">28dp</item>
         <item name="cornerSizeTopRight">28dp</item>
@@ -50,14 +50,14 @@
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
 
-    <!-- Tarjetas de ajustes, con las esquinas de los grupos del historial:
-         20dp en los bordes del grupo, 4dp donde se juntan dos tarjetas. -->
-    <style name="ShapeAppearance.Lector.TarjetaSuelta" parent="">
+    <!-- Settings cards, with the corners of the history groups:
+         20dp on the group edges, 4dp where two cards meet. -->
+    <style name="ShapeAppearance.QrReader.StandaloneCard" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">20dp</item>
     </style>
 
-    <style name="ShapeAppearance.Lector.TarjetaGrupoPrimera" parent="">
+    <style name="ShapeAppearance.QrReader.CardGroupFirst" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">20dp</item>
         <item name="cornerSizeTopRight">20dp</item>
@@ -65,7 +65,7 @@
         <item name="cornerSizeBottomRight">4dp</item>
     </style>
 
-    <style name="ShapeAppearance.Lector.TarjetaGrupoUltima" parent="">
+    <style name="ShapeAppearance.QrReader.CardGroupLast" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">4dp</item>
         <item name="cornerSizeTopRight">4dp</item>

@@ -1,5 +1,5 @@
 <resources>
-    <!-- Idioma por defecto: inglés (fallback para cualquier idioma sin traducción) -->
+    <!-- Default language: English (fallback for any language without a translation) -->
     <string name="app_name">QR Reader</string>
 
     <!-- Scanning -->
@@ -16,8 +16,8 @@
 
     <!-- Result -->
     <string name="result_title">Code read</string>
-    <string name="escanear">Scan now</string>
-    <string name="captura_sin_codigo">No code detected. Move closer or pinch to zoom.</string>
+    <string name="scan_now">Scan now</string>
+    <string name="no_code_detected">No code detected. Move closer or pinch to zoom.</string>
     <string name="copy">Copy</string>
     <string name="open">Open</string>
     <string name="share">Share</string>
@@ -28,8 +28,8 @@
     <!-- Security dialog when opening links -->
     <string name="open_dialog_title">Open this link?</string>
     <string name="open_dialog_message">You are about to leave the app and open:\n\n%1$s\n\nMake sure the site is trustworthy.</string>
-    <string name="enlace_sospechoso">Suspicious link: it can\'t be opened</string>
-    <string name="aviso_dominio_internacional">This domain uses letters from other alphabets and could be imitating a well-known site.</string>
+    <string name="suspicious_link">Suspicious link: it can\'t be opened</string>
+    <string name="internationalized_domain_warning">This domain uses letters from other alphabets and could be imitating a well-known site.</string>
 
     <!-- Errors -->
     <string name="no_app_to_open">No app can open this</string>
@@ -37,33 +37,33 @@
     <string name="error_generic">Something went wrong</string>
 
     <!-- History -->
-    <string name="historial">History</string>
-    <string name="volver">Back</string>
-    <string name="escanear_imagen">Scan an image from the gallery</string>
-    <string name="historial_vacio">You haven\'t scanned any code yet</string>
-    <string name="vaciar_historial">Clear history</string>
-    <string name="vaciar_confirmar_titulo">Delete the whole history?</string>
-    <string name="vaciar_confirmar_mensaje">The %1$d codes saved on this phone will be deleted. This cannot be undone.</string>
-    <string name="vaciar_aceptar">Delete</string>
-    <string name="borrar_entrada">Delete this entry</string>
-    <string name="imagen_sin_codigo">No QR code found in the image</string>
-    <!-- Rediseño (estilo C) -->
+    <string name="history">History</string>
+    <string name="back">Back</string>
+    <string name="scan_from_gallery">Scan an image from the gallery</string>
+    <string name="history_empty">You haven\'t scanned any code yet</string>
+    <string name="clear_history">Clear history</string>
+    <string name="clear_confirm_title">Delete the whole history?</string>
+    <string name="clear_confirm_message">The %1$d codes saved on this phone will be deleted. This cannot be undone.</string>
+    <string name="clear_confirm_accept">Delete</string>
+    <string name="delete_entry">Delete this entry</string>
+    <string name="image_no_code">No QR code found in the image</string>
+    <!-- Redesign (style C) -->
     <string name="type_link">Link</string>
     <string name="type_text">Text</string>
     <string name="scan_short">Scan</string>
-    <string name="hoy">Today</string>
-    <string name="ayer">Yesterday</string>
-    <string name="historial_tipo_hora">%1$s · %2$s</string>
-    <plurals name="historial_contador">
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="history_type_time">%1$s · %2$s</string>
+    <plurals name="history_count">
         <item quantity="one">%1$d code saved on this phone</item>
         <item quantity="other">%1$d codes saved on this phone</item>
     </plurals>
-    <!-- Ajustes -->
-    <string name="ajustes">Settings</string>
-    <string name="vibrar">Vibration</string>
-    <string name="sonido">Sound</string>
-    <string name="privacidad">Privacy policy</string>
-    <string name="acerca_de">About</string>
-    <string name="acerca_texto">QR Reader is a free, ad-free app developed by Ziracode. It works without the Internet: everything you scan is processed on your phone and never leaves it.</string>
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="vibration">Vibration</string>
+    <string name="sound">Sound</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="about">About</string>
+    <string name="about_text">QR Reader is a free, ad-free app developed by Ziracode. It works without the Internet: everything you scan is processed on your phone and never leaves it.</string>
     <string name="version">Version %1$s</string>
 </resources>

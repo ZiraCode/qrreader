@@ -17,7 +17,7 @@ import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.provider.Settings
+import android.provider.Settings as SystemSettings
 import android.util.Log
 import android.util.Size
 import android.view.ScaleGestureDetector
@@ -48,25 +48,25 @@ import com.ziracode.qrreader.databinding.ActivityMainBinding
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-private const val TAG = "LectorPrincipal"
+private const val TAG = "MainActivity"
 
 /**
- * Pantalla única: cámara en directo + lectura de códigos QR con ZXing.
+ * Single screen: live camera + QR code reading with ZXing.
  *
- * Sin Internet, sin anuncios: los únicos permisos son la cámara y la
- * vibración. El historial se guarda solo en el móvil.
+ * No Internet, no ads: the only permissions are camera and vibration.
+ * The history is stored on the phone only.
  */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var cameraExecutor: ExecutorService
-    private lateinit var detectorZoom: ScaleGestureDetector
+    private lateinit var zoomDetector: ScaleGestureDetector
 
     private var cameraProvider: ProcessCameraProvider? = null
     private var camera: Camera? = null
     private var currentResult: String? = null
     private var torchOn = false
-    private var zoomLineal = 0f
+    private var linearZoom = 0f
     private var toneGenerator: ToneGenerator? = null
 
     private val permissionLauncher =
@@ -74,19 +74,19 @@ class MainActivity : AppCompatActivity() {
             if (granted) startCamera() else showPermissionPanel()
         }
 
-    /** Vuelve de HistorialActivity con una entrada elegida. */
-    private val selectorHistorial =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
-            val texto = resultado.data?.getStringExtra(HistorialActivity.EXTRA_TEXTO)
-            if (resultado.resultCode == RESULT_OK && texto != null) {
-                mostrarDesdeHistorial(texto)
+    /** Comes back from HistoryActivity with a chosen entry. */
+    private val historyLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val text = result.data?.getStringExtra(HistoryActivity.EXTRA_TEXT)
+            if (result.resultCode == RESULT_OK && text != null) {
+                showFromHistory(text)
             }
         }
 
-    /** Selector de imágenes del sistema (no requiere permisos de almacenamiento). */
-    private val selectorImagen =
+    /** System image picker (requires no storage permissions). */
+    private val galleryLauncher =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null) decodificarImagen(uri)
+            if (uri != null) decodeImage(uri)
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,61 +94,61 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Mientras se escanea, la pantalla no se apaga.
+        // Keep the screen on while scanning.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         cameraExecutor = Executors.newSingleThreadExecutor()
 
-        // Vista previa en modo "textura": permite capturar el fotograma
-        // visible para el escaneo manual (botón central). En una vista de
-        // cámara simple el coste es imperceptible.
+        // Preview in "texture" mode: allows capturing the visible frame for
+        // the manual capture (center button). On a plain camera view the cost
+        // is imperceptible.
         binding.previewView.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
 
-        // Con pantallas "de borde a borde", los controles no deben caer bajo las
-        // barras del sistema (estado, navegación, gestos). Se ajustan aquí.
-        val densidad = resources.displayMetrics.density
-        ViewCompat.setOnApplyWindowInsetsListener(binding.contenedorInferior) { v, insets ->
-            val barras = insets.getInsets(
+        // On edge-to-edge screens, controls must not fall under the system
+        // bars (status, navigation, gestures). Adjusted here.
+        val density = resources.displayMetrics.density
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomContainer) { v, insets ->
+            val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            v.setPadding(0, 0, 0, barras.bottom + (10 * densidad).toInt())
+            v.setPadding(0, 0, 0, bars.bottom + (10 * density).toInt())
             insets
         }
-        // La hoja de resultado llega hasta el borde inferior; su contenido
-        // se separa de la barra de navegación con relleno.
+        // The result sheet reaches the bottom edge; its content is kept away
+        // from the navigation bar with padding.
         ViewCompat.setOnApplyWindowInsetsListener(binding.resultPanel) { _, insets ->
-            val barras = insets.getInsets(
+            val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            val c = binding.resultContenido
+            val c = binding.resultContent
             c.setPadding(
                 c.paddingLeft, c.paddingTop, c.paddingRight,
-                barras.bottom + (24 * densidad).toInt()
+                bars.bottom + (24 * density).toInt()
             )
             insets
         }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.permisoContenido) { v, insets ->
-            val barras = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val base = (24 * densidad).toInt()
-            v.setPadding(base, base + barras.top, base, base + barras.bottom)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.permissionContent) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val base = (24 * density).toInt()
+            v.setPadding(base, base + bars.top, base, base + bars.bottom)
             insets
         }
 
-        // Zoom con gesto de pellizco: zoom lineal (0..1) y amortiguado,
-        // mucho más suave que aplicar el factor del pellizco directamente.
-        detectorZoom = ScaleGestureDetector(
+        // Pinch-to-zoom: linear (0..1) and damped zoom, much smoother than
+        // applying the pinch factor directly.
+        zoomDetector = ScaleGestureDetector(
             this,
             object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
                 override fun onScale(detector: ScaleGestureDetector): Boolean {
-                    val camara = camera ?: return false
-                    zoomLineal =
-                        (zoomLineal + (detector.scaleFactor - 1f) * 0.7f).coerceIn(0f, 1f)
-                    camara.cameraControl.setLinearZoom(zoomLineal)
+                    val cam = camera ?: return false
+                    linearZoom =
+                        (linearZoom + (detector.scaleFactor - 1f) * 0.7f).coerceIn(0f, 1f)
+                    cam.cameraControl.setLinearZoom(linearZoom)
                     return true
                 }
             }
         )
-        binding.previewView.setOnTouchListener { _, evento ->
-            detectorZoom.onTouchEvent(evento)
+        binding.previewView.setOnTouchListener { _, event ->
+            zoomDetector.onTouchEvent(event)
             true
         }
 
@@ -157,27 +157,27 @@ class MainActivity : AppCompatActivity() {
         binding.buttonCopy.setOnClickListener { copyResult() }
         binding.buttonShare.setOnClickListener { shareResult() }
         binding.buttonScanAnother.setOnClickListener { resumeScanning() }
-        binding.velo.setOnClickListener { resumeScanning() }
+        binding.scrim.setOnClickListener { resumeScanning() }
         binding.buttonTorch.setOnClickListener { toggleTorch() }
         binding.buttonHistory.setOnClickListener {
-            selectorHistorial.launch(Intent(this, HistorialActivity::class.java))
+            historyLauncher.launch(Intent(this, HistoryActivity::class.java))
         }
         binding.buttonGallery.setOnClickListener {
-            selectorImagen.launch(
+            galleryLauncher.launch(
                 PickVisualMediaRequest.Builder()
                     .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly)
                     .build()
             )
         }
-        binding.buttonAjustes.setOnClickListener {
-            startActivity(Intent(this, AjustesActivity::class.java))
+        binding.buttonSettings.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
         }
-        binding.buttonScan.setOnClickListener { capturarYAnalizar() }
+        binding.buttonScan.setOnClickListener { captureAndAnalyze() }
 
-        // Si la pantalla se ha recreado (giro, modo oscuro, idioma...) con un
-        // resultado a la vista, se vuelve a mostrar sin reactivar la cámara:
-        // así no se pierde ni se vuelve a leer (ni a guardar) el mismo código.
-        savedInstanceState?.getString(ESTADO_RESULTADO)?.let { mostrarDesdeHistorial(it) }
+        // If the screen has been recreated (rotation, dark mode, language...)
+        // with a result on display, show it again without restarting the
+        // camera: the same code is neither lost nor re-read (nor re-saved).
+        savedInstanceState?.getString(KEY_RESULT)?.let { showFromHistory(it) }
 
         if (hasCameraPermission()) startCamera() else askPermission()
     }
@@ -185,7 +185,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         if (binding.resultPanel.isVisible) {
-            currentResult?.let { outState.putString(ESTADO_RESULTADO, it) }
+            currentResult?.let { outState.putString(KEY_RESULT, it) }
         }
     }
 
@@ -196,7 +196,7 @@ class MainActivity : AppCompatActivity() {
         toneGenerator = null
     }
 
-    // ----- Permisos -----
+    // ----- Permissions -----
 
     private fun hasCameraPermission(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
@@ -213,13 +213,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPermissionPanel() {
         binding.permissionPanel.isVisible = true
-        binding.contenedorInferior.isVisible = false
-        binding.visor.isVisible = false
+        binding.bottomContainer.isVisible = false
+        binding.scanFrame.isVisible = false
     }
 
     private fun openAppSettings() {
         val intent = Intent(
-            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
             Uri.fromParts("package", packageName, null)
         )
         try {
@@ -229,7 +229,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ----- Cámara -----
+    // ----- Camera -----
 
     private fun startCamera() {
         binding.permissionPanel.isVisible = false
@@ -237,41 +237,41 @@ class MainActivity : AppCompatActivity() {
         providerFuture.addListener({
             try {
                 cameraProvider = providerFuture.get()
-                // Con un resultado en pantalla, la cámara espera a "Escanear otro".
+                // With a result on screen, the camera waits for "Scan another".
                 if (!binding.resultPanel.isVisible) bindCamera()
             } catch (e: Exception) {
-                // Error del proveedor de cámara.
-                Log.w(TAG, "No se pudo obtener el proveedor de cámara", e)
-                mostrarErrorCamara()
+                // Camera provider error.
+                Log.w(TAG, "Could not get the camera provider", e)
+                showCameraError()
             }
         }, ContextCompat.getMainExecutor(this))
     }
 
-    private fun mostrarErrorCamara() {
+    private fun showCameraError() {
         showPermissionPanel()
         Toast.makeText(this, R.string.camera_error, Toast.LENGTH_LONG).show()
     }
 
     /**
-     * Cámara trasera o, si el equipo no tiene (algunas tablets y Chromebooks),
-     * la frontal. Null si no hay ninguna.
+     * Back camera or, if the device has none (some tablets and Chromebooks),
+     * the front one. Null if there is no camera at all.
      */
-    private fun elegirCamara(provider: ProcessCameraProvider): CameraSelector? = try {
+    private fun chooseCamera(provider: ProcessCameraProvider): CameraSelector? = try {
         when {
             provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) -> CameraSelector.DEFAULT_BACK_CAMERA
             provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) -> CameraSelector.DEFAULT_FRONT_CAMERA
             else -> null
         }
     } catch (e: Exception) {
-        Log.w(TAG, "No se pudo consultar las cámaras", e)
+        Log.w(TAG, "Could not query the cameras", e)
         null
     }
 
     private fun bindCamera() {
         val provider = cameraProvider ?: return
-        val selector = elegirCamara(provider)
+        val selector = chooseCamera(provider)
         if (selector == null) {
-            mostrarErrorCamara()
+            showCameraError()
             return
         }
         val preview = Preview.Builder().build().also {
@@ -285,108 +285,108 @@ class MainActivity : AppCompatActivity() {
                 )
             )
             .build()
-        // Relación de aspecto de la vista: delimita la franja que se analiza.
-        val aspectoVista = if (binding.previewView.width > 0 && binding.previewView.height > 0) {
+        // View aspect ratio: bounds the strip that gets analyzed.
+        val viewAspect = if (binding.previewView.width > 0 && binding.previewView.height > 0) {
             binding.previewView.width.toFloat() / binding.previewView.height
         } else {
             9f / 19.5f
         }
-        Log.d(TAG, "análisis limitado a la franja visible (aspecto $aspectoVista)")
+        Log.d(TAG, "analysis limited to the visible strip (aspect $viewAspect)")
         val analysis = ImageAnalysis.Builder()
             .setResolutionSelector(resolutionSelector)
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .build()
-            .also { it.setAnalyzer(cameraExecutor, QrCodeAnalyzer(::onCodeRead, aspectoVista)) }
+            .also { it.setAnalyzer(cameraExecutor, QrCodeAnalyzer(::onCodeRead, viewAspect)) }
 
         provider.unbindAll()
         camera = try {
             provider.bindToLifecycle(this, selector, preview, analysis)
         } catch (e: Exception) {
-            // Cámara ocupada por otra app, desconectada o no compatible.
-            Log.w(TAG, "No se pudo activar la cámara", e)
+            // Camera busy in another app, disconnected or unsupported.
+            Log.w(TAG, "Could not enable the camera", e)
             camera = null
-            mostrarErrorCamara()
+            showCameraError()
             return
         }
         torchOn = false
-        zoomLineal = 0f
+        linearZoom = 0f
         camera?.cameraControl?.setLinearZoom(0f)
-        binding.contenedorInferior.isVisible = true
-        binding.visor.isVisible = true
-        pintarLinterna()
+        binding.bottomContainer.isVisible = true
+        binding.scanFrame.isVisible = true
+        updateTorchButton()
         binding.buttonTorch.isVisible = camera?.cameraInfo?.hasFlashUnit() == true
         binding.hintText.isVisible = true
     }
 
-    // ----- Resultado -----
+    // ----- Result -----
 
     /**
-     * Llega desde el hilo del analizador: pasamos al hilo principal.
+     * Arrives on the analyzer thread: move to the main thread.
      */
     private fun onCodeRead(text: String) {
-        runOnUiThread { procesarResultado(text) }
+        runOnUiThread { processResult(text) }
     }
 
-    private fun procesarResultado(texto: String) {
-        if (texto == currentResult) return
-        currentResult = texto
-        Historial.anadir(this, texto)
-        // Los avisos se pueden desactivar en Ajustes.
-        if (Ajustes.vibrar(this)) vibrate()
-        if (Ajustes.sonido(this)) beep()
-        // Paramos la cámara mientras se muestra el resultado: ahorra batería
-        // y garantiza que no se graba nada.
+    private fun processResult(text: String) {
+        if (text == currentResult) return
+        currentResult = text
+        History.add(this, text)
+        // Warnings can be disabled in Settings.
+        if (Settings.vibrationEnabled(this)) vibrate()
+        if (Settings.soundEnabled(this)) beep()
+        // The camera is stopped while the result is shown: it saves battery
+        // and guarantees nothing gets recorded.
         cameraProvider?.unbindAll()
-        showResult(texto)
+        showResult(text)
     }
 
-    private fun mostrarDesdeHistorial(texto: String) {
-        currentResult = texto
+    private fun showFromHistory(text: String) {
+        currentResult = text
         cameraProvider?.unbindAll()
-        showResult(texto)
+        showResult(text)
     }
 
     private fun showResult(text: String) {
         binding.resultText.text = text
         binding.resultText.scrollTo(0, 0)
-        val pareceEnlace = Enlaces.esEnlace(text)
-        // Solo se puede abrir un enlace sin ambigüedades (ver Enlaces); el
-        // dominio se muestra en ASCII para que no se pueda imitar otro.
-        val dominio = Enlaces.dominioSeguro(text)
-        val isUrl = dominio != null
+        val isLink = LinkSafety.isLink(text)
+        // Only a link with no ambiguities can be opened (see LinkSafety); the
+        // domain is shown in ASCII so it cannot impersonate another one.
+        val domain = LinkSafety.safeDomain(text)
+        val isUrl = domain != null
 
-        // Cabecera: tipo de código y, si es un enlace, su dominio.
-        binding.resultTitle.setText(if (pareceEnlace) R.string.type_link else R.string.type_text)
-        binding.resultIcono.setImageResource(
-            if (pareceEnlace) R.drawable.ic_enlace else R.drawable.ic_texto
+        // Header: code type and, if it is a link, its domain.
+        binding.resultTitle.setText(if (isLink) R.string.type_link else R.string.type_text)
+        binding.resultIcon.setImageResource(
+            if (isLink) R.drawable.ic_link else R.drawable.ic_text
         )
-        val subtitulo = when {
-            dominio != null -> dominio
-            pareceEnlace -> getString(R.string.enlace_sospechoso)
+        val subtitle = when {
+            domain != null -> domain
+            isLink -> getString(R.string.suspicious_link)
             else -> null
         }
-        binding.resultSubtitulo.text = subtitulo ?: ""
-        binding.resultSubtitulo.isVisible = subtitulo != null
+        binding.resultSubtitle.text = subtitle ?: ""
+        binding.resultSubtitle.isVisible = subtitle != null
 
-        // Acción principal (botón grande): "Abrir" si es un enlace seguro;
-        // si no, "Copiar". Con "Copiar" como principal, el icono de copiar sobra.
+        // Main action (large button): "Open" if it is a safe link; otherwise
+        // "Copy". With "Copy" as the main action, the copy icon is redundant.
         binding.buttonCopy.isVisible = isUrl
         if (isUrl) {
             binding.buttonOpen.setText(R.string.open)
-            binding.buttonOpen.setIconResource(R.drawable.ic_abrir)
+            binding.buttonOpen.setIconResource(R.drawable.ic_open)
             binding.buttonOpen.setOnClickListener { confirmOpenUrl() }
         } else {
             binding.buttonOpen.setText(R.string.copy)
-            binding.buttonOpen.setIconResource(R.drawable.ic_copiar)
+            binding.buttonOpen.setIconResource(R.drawable.ic_copy)
             binding.buttonOpen.setOnClickListener { copyResult() }
         }
 
-        binding.contenedorInferior.isVisible = false
-        binding.velo.isVisible = true
+        binding.bottomContainer.isVisible = false
+        binding.scrim.isVisible = true
         binding.resultPanel.isVisible = true
-        // Avisa a TalkBack de que hay un resultado nuevo.
-        // (API marcada como obsoleta desde la 33, pero sigue siendo la forma
-        // fiable de hacer el anuncio en todas las versiones soportadas.)
+        // Tell TalkBack there is a new result.
+        // (API marked as deprecated since 33, but still the reliable way to
+        // make the announcement on every supported version.)
         @Suppress("DEPRECATION")
         binding.resultText.announceForAccessibility(text)
     }
@@ -394,7 +394,7 @@ class MainActivity : AppCompatActivity() {
     private fun resumeScanning() {
         currentResult = null
         binding.resultPanel.isVisible = false
-        binding.velo.isVisible = false
+        binding.scrim.isVisible = false
         if (!hasCameraPermission()) {
             askPermission()
         } else if (cameraProvider == null) {
@@ -404,122 +404,122 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ----- Escaneo manual (botón central de la isla) -----
+    // ----- Manual capture (center button of the action island) -----
 
     /**
-     * Captura el fotograma actual de la vista previa a resolución completa y
-     * busca un código QR en él. Pensado para códigos pequeños o lejanos:
-     * se amplía con los dedos y se "dispara".
+     * Captures the current preview frame at full resolution and looks for a
+     * QR code in it. Meant for small or far-away codes: zoom in with your
+     * fingers and fire.
      */
-    private fun capturarYAnalizar() {
-        val captura = try {
+    private fun captureAndAnalyze() {
+        val capture = try {
             binding.previewView.bitmap
         } catch (_: Exception) {
             null
         }
         Log.d(
             TAG,
-            "captura manual: bitmap=" + (captura != null) +
-                (captura?.let { " ${it.width}x${it.height}" } ?: "")
+            "manual capture: bitmap=" + (capture != null) +
+                (capture?.let { " ${it.width}x${it.height}" } ?: "")
         )
-        if (captura == null) {
+        if (capture == null) {
             Toast.makeText(this, R.string.camera_error, Toast.LENGTH_SHORT).show()
             return
         }
         cameraExecutor.execute {
-            val texto = try {
-                decodificar(captura)
+            val text = try {
+                decode(capture)
             } catch (_: Exception) {
                 null
             }
-            Log.d(TAG, "captura manual: decodificado=" + (texto != null))
+            Log.d(TAG, "manual capture: decoded=" + (text != null))
             runOnUiThread {
-                if (texto != null) {
-                    procesarResultado(texto)
+                if (text != null) {
+                    processResult(text)
                 } else {
-                    Toast.makeText(this, R.string.captura_sin_codigo, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, R.string.no_code_detected, Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
 
-    // ----- Escanear una imagen de la galería -----
+    // ----- Scan an image from the gallery -----
 
     /**
-     * Decodifica un QR de una imagen elegida de la galería (por ejemplo,
-     * una foto o captura que alguien le ha mandado).
+     * Decodes a QR from an image picked from the gallery (for example, a
+     * photo or screenshot someone has sent).
      */
-    private fun decodificarImagen(uri: Uri) {
+    private fun decodeImage(uri: Uri) {
         cameraExecutor.execute {
-            val texto = try {
-                decodificarBitmap(uri)
+            val text = try {
+                decodeBitmap(uri)
             } catch (e: Exception) {
-                Log.w(TAG, "Error al leer la imagen de la galería", e)
+                Log.w(TAG, "Error reading the gallery image", e)
                 null
             }
-            Log.d(TAG, "imagen de galería: decodificado=" + (texto != null))
+            Log.d(TAG, "gallery image: decoded=" + (text != null))
             runOnUiThread {
-                if (texto != null) {
-                    procesarResultado(texto)
+                if (text != null) {
+                    processResult(text)
                 } else {
-                    Toast.makeText(this, R.string.imagen_sin_codigo, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, R.string.image_no_code, Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
 
-    private fun decodificarBitmap(uri: Uri): String? {
-        // Primera pasada: solo para conocer el tamaño y muestrear si es enorme.
-        val soloTamano = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        val primerFlujo = contentResolver.openInputStream(uri)
-        if (primerFlujo == null) {
-            Log.w(TAG, "no se pudo abrir la imagen (permiso o flujo)")
+    private fun decodeBitmap(uri: Uri): String? {
+        // First pass: only to learn the size and downsample if it is huge.
+        val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        val firstStream = contentResolver.openInputStream(uri)
+        if (firstStream == null) {
+            Log.w(TAG, "could not open the image (permission or stream)")
             return null
         }
-        primerFlujo.use { BitmapFactory.decodeStream(it, null, soloTamano) }
-        Log.d(TAG, "imagen: ${soloTamano.outWidth}x${soloTamano.outHeight}")
-        if (soloTamano.outWidth <= 0 || soloTamano.outHeight <= 0) return null
+        firstStream.use { BitmapFactory.decodeStream(it, null, boundsOptions) }
+        Log.d(TAG, "image: ${boundsOptions.outWidth}x${boundsOptions.outHeight}")
+        if (boundsOptions.outWidth <= 0 || boundsOptions.outHeight <= 0) return null
 
-        var muestra = 1
-        while (maxOf(soloTamano.outWidth, soloTamano.outHeight) / muestra > 2048) muestra *= 2
+        var sampleSize = 1
+        while (maxOf(boundsOptions.outWidth, boundsOptions.outHeight) / sampleSize > 2048) sampleSize *= 2
 
-        val opciones = BitmapFactory.Options().apply { inSampleSize = muestra }
-        val segundoFlujo = contentResolver.openInputStream(uri)
-        if (segundoFlujo == null) {
-            Log.w(TAG, "no se pudo reabrir la imagen (permiso o flujo)")
+        val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        val secondStream = contentResolver.openInputStream(uri)
+        if (secondStream == null) {
+            Log.w(TAG, "could not reopen the image (permission or stream)")
             return null
         }
-        val bitmap = segundoFlujo.use {
-            BitmapFactory.decodeStream(it, null, opciones)
+        val bitmap = secondStream.use {
+            BitmapFactory.decodeStream(it, null, options)
         }
         if (bitmap == null) {
-            Log.w(TAG, "el mapa de bits no se pudo decodificar")
+            Log.w(TAG, "the bitmap could not be decoded")
             return null
         }
-        Log.d(TAG, "mapa de bits: ${bitmap.width}x${bitmap.height}")
+        Log.d(TAG, "bitmap: ${bitmap.width}x${bitmap.height}")
 
-        return decodificar(bitmap)
+        return decode(bitmap)
     }
 
-    /** Busca un código QR en un mapa de bits (cámara manual o galería). */
-    private fun decodificar(bitmap: Bitmap): String? {
-        val ancho = bitmap.width
-        val alto = bitmap.height
-        val pixeles = IntArray(ancho * alto)
-        bitmap.getPixels(pixeles, 0, ancho, 0, 0, ancho, alto)
+    /** Looks for a QR code in a bitmap (manual capture or gallery). */
+    private fun decode(bitmap: Bitmap): String? {
+        val width = bitmap.width
+        val height = bitmap.height
+        val pixels = IntArray(width * height)
+        bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
         bitmap.recycle()
 
-        val lector = MultiFormatReader().apply { setHints(PISTAS_DECODIFICACION) }
+        val reader = MultiFormatReader().apply { setHints(DECODE_HINTS) }
         return try {
-            lector.decodeWithState(
-                BinaryBitmap(HybridBinarizer(RGBLuminanceSource(ancho, alto, pixeles)))
+            reader.decodeWithState(
+                BinaryBitmap(HybridBinarizer(RGBLuminanceSource(width, height, pixels)))
             ).text
         } catch (_: NotFoundException) {
             null
         }
     }
 
-    // ----- Acciones sobre el resultado -----
+    // ----- Actions on the result -----
 
     private fun copyResult() {
         val text = currentResult ?: return
@@ -530,23 +530,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun confirmOpenUrl() {
         val text = currentResult ?: return
-        val dominio = Enlaces.dominioSeguro(text) ?: return
-        var mensaje = getString(R.string.open_dialog_message, dominio)
-        if (Enlaces.esInternacional(dominio)) {
-            mensaje += "\n\n" + getString(R.string.aviso_dominio_internacional)
+        val domain = LinkSafety.safeDomain(text) ?: return
+        var message = getString(R.string.open_dialog_message, domain)
+        if (LinkSafety.isInternationalized(domain)) {
+            message += "\n\n" + getString(R.string.internationalized_domain_warning)
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.open_dialog_title)
-            .setMessage(mensaje)
+            .setMessage(message)
             .setPositiveButton(R.string.open) { _, _ -> openUrl(text) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
     private fun openUrl(url: String) {
-        if (Enlaces.dominioSeguro(url) == null) return
+        if (LinkSafety.safeDomain(url) == null) return
         try {
-            // BROWSABLE: solo apps preparadas para abrir enlaces de la web.
+            // BROWSABLE: only apps prepared to open web links.
             startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     .addCategory(Intent.CATEGORY_BROWSABLE)
@@ -573,28 +573,28 @@ class MainActivity : AppCompatActivity() {
         val cam = camera ?: return
         torchOn = !torchOn
         cam.cameraControl.enableTorch(torchOn)
-        pintarLinterna()
+        updateTorchButton()
     }
 
-    /** Linterna encendida: botón relleno en amarillo; apagada: icono blanco sin fondo. */
-    private fun pintarLinterna() {
-        val boton = binding.buttonTorch
-        val texto = getString(if (torchOn) R.string.torch_off else R.string.torch_on)
-        boton.contentDescription = texto
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) boton.tooltipText = texto
-        val fondo = if (torchOn) ContextCompat.getColor(this, R.color.linterna_encendida) else 0
-        val icono = ContextCompat.getColor(
-            this, if (torchOn) R.color.on_linterna_encendida else R.color.camara_icono
+    /** Torch on: filled button in yellow; off: plain white icon. */
+    private fun updateTorchButton() {
+        val button = binding.buttonTorch
+        val label = getString(if (torchOn) R.string.torch_off else R.string.torch_on)
+        button.contentDescription = label
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) button.tooltipText = label
+        val background = if (torchOn) ContextCompat.getColor(this, R.color.torch_lit) else 0
+        val icon = ContextCompat.getColor(
+            this, if (torchOn) R.color.on_torch_lit else R.color.camera_icon
         )
-        boton.backgroundTintList = ColorStateList.valueOf(fondo)
-        boton.iconTint = ColorStateList.valueOf(icono)
+        button.backgroundTintList = ColorStateList.valueOf(background)
+        button.iconTint = ColorStateList.valueOf(icon)
     }
 
     private companion object {
-        const val ESTADO_RESULTADO = "resultado"
+        const val KEY_RESULT = "resultado"
     }
 
-    // ----- Avisos al detectar un código -----
+    // ----- Feedback when a code is detected -----
 
     private fun vibrate() {
         try {
@@ -614,13 +614,13 @@ class MainActivity : AppCompatActivity() {
                 vibrator.vibrate(80)
             }
         } catch (_: Exception) {
-            // Si el móvil no tiene vibrador, no pasa nada.
+            // If the phone has no vibrator, nothing happens.
         }
     }
 
     /**
-     * Pitido corto con el tono del sistema (no añade ningún recurso ni permiso).
-     * Respeta el modo silencio y el de vibración.
+     * Short beep with the system tone (adds no resource or permission).
+     * Respects silent and vibrate modes.
      */
     private fun beep() {
         try {
@@ -631,7 +631,7 @@ class MainActivity : AppCompatActivity() {
             }
             toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 150)
         } catch (_: Exception) {
-            // Sin sonido: no pasa nada, queda la vibración.
+            // No sound: nothing happens, vibration remains.
         }
     }
 }

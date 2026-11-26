@@ -13,10 +13,10 @@ import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 
 /**
- * Pistas de decodificación compartidas entre la cámara y la galería:
- * solo códigos QR, con esfuerzo extra para códigos difíciles.
+ * Decode hints shared between the camera and the gallery: QR codes only,
+ * with extra effort for difficult codes.
  */
-internal val PISTAS_DECODIFICACION: Map<DecodeHintType, Any> = mapOf(
+internal val DECODE_HINTS: Map<DecodeHintType, Any> = mapOf(
     DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
     DecodeHintType.TRY_HARDER to true
 )
@@ -24,31 +24,30 @@ internal val PISTAS_DECODIFICACION: Map<DecodeHintType, Any> = mapOf(
 private const val TAG = "QrCodeAnalyzer"
 
 /**
- * Analiza los fotogramas de la cámara y decodifica códigos QR con ZXing.
+ * Analyzes camera frames and decodes QR codes with ZXing.
  *
- * Se usa solo el plano de luminancia (escala de grises) de cada fotograma:
- * el cálculo entero ocurre en el móvil y nada sale de él.
+ * Only the luminance plane (grayscale) of each frame is used: all the
+ * computation happens on the phone and nothing leaves it.
  *
- * Además, solo se analiza la parte del fotograma que realmente se ve en
- * pantalla. El sensor captura en horizontal, el fotograma llega girado
- * (rotationDegrees) y la vista en vertical recorta lo que sobre para llenar
- * la pantalla: sin este recorte se leerían códigos que aún no están a la
- * vista. El recorte se calcula teniendo en cuenta el giro, porque la zona
- * visible del fotograma es una banda horizontal (no vertical) cuando el
- * fotograma llega girado 90°.
+ * Also, only the part of the frame actually visible on screen is analyzed.
+ * The sensor captures in landscape, the frame arrives rotated
+ * (rotationDegrees) and the portrait view crops the excess to fill the
+ * screen: without this crop, codes not yet in view would be read. The crop
+ * accounts for the rotation, because the visible area of the frame is a
+ * horizontal band (not vertical) when the frame arrives rotated 90°.
  *
- * @param aspectoVista relación anchura/altura de la vista en pantalla.
+ * @param viewAspectRatio width/height ratio of the view on screen.
  */
 class QrCodeAnalyzer(
     private val onCodeRead: (String) -> Unit,
-    private val aspectoVista: Float = 9f / 19.5f
+    private val viewAspectRatio: Float = 9f / 19.5f
 ) : ImageAnalysis.Analyzer {
 
     private val reader = MultiFormatReader().apply {
-        setHints(PISTAS_DECODIFICACION)
+        setHints(DECODE_HINTS)
     }
 
-    private var recorteRegistrado = false
+    private var cropLogged = false
 
     override fun analyze(image: ImageProxy) {
         try {
@@ -56,11 +55,11 @@ class QrCodeAnalyzer(
             val result = reader.decodeWithState(BinaryBitmap(HybridBinarizer(source)))
             onCodeRead(result.text)
         } catch (_: NotFoundException) {
-            // Fotograma sin ningún código: es lo habitual, seguimos intentándolo.
+            // Frame with no code: the usual case, keep trying.
         } catch (e: Exception) {
-            // Error inesperado: se registra en logcat para poder diagnosticarlo,
-            // nunca se silencia.
-            Log.w(TAG, "Error al analizar el fotograma", e)
+            // Unexpected error: logged to logcat so it can be diagnosed,
+            // never silenced.
+            Log.w(TAG, "Error analyzing frame", e)
         } finally {
             reader.reset()
             image.close()
@@ -68,8 +67,8 @@ class QrCodeAnalyzer(
     }
 
     /**
-     * Extrae la matriz de luminancia (Y) del fotograma, descartando el relleno
-     * de cada fila si lo hay, y la recorta a la zona visible.
+     * Extracts the luminance (Y) matrix from the frame, discarding the row
+     * padding at the end of each row if any, and crops it to the visible area.
      */
     private fun luminanceSource(image: ImageProxy): LuminanceSource? {
         val width = image.width
@@ -81,7 +80,7 @@ class QrCodeAnalyzer(
         val data = if (rowStride == width) {
             ByteArray(buffer.remaining()).also { buffer.get(it) }
         } else {
-            // El plano puede traer relleno al final de cada fila: lo descartamos.
+            // The plane may carry padding at the end of each row: discard it.
             ByteArray(width * height).also { out ->
                 var offset = 0
                 for (row in 0 until height) {
@@ -97,53 +96,53 @@ class QrCodeAnalyzer(
             }
         }
 
-        // --- Recorte a la zona visible en pantalla -------------------------
-        val rotacion = image.imageInfo.rotationDegrees
-        val girado = rotacion == 90 || rotacion == 270
-        // Aspecto del fotograma tal y como se ve en pantalla (ya girado).
-        val aspectoPantalla =
-            if (girado) height.toFloat() / width else width.toFloat() / height
+        // --- Crop to the area visible on screen ----------------------------
+        val rotation = image.imageInfo.rotationDegrees
+        val rotated = rotation == 90 || rotation == 270
+        // Frame aspect ratio as seen on screen (already rotated).
+        val screenAspectRatio =
+            if (rotated) height.toFloat() / width else width.toFloat() / height
 
-        if (aspectoVista <= 0f || aspectoVista >= aspectoPantalla) {
-            // La vista es más "ancha" que el fotograma: todo es visible.
-            registrarRecorte(width, height, width, height, rotacion)
+        if (viewAspectRatio <= 0f || viewAspectRatio >= screenAspectRatio) {
+            // The view is "wider" than the frame: everything is visible.
+            logCrop(width, height, width, height, rotation)
             return PlanarYUVLuminanceSource(data, width, height, 0, 0, width, height, false)
         }
 
-        // Fracción de la dimensión que corresponde al ancho en pantalla.
-        val fraccion = aspectoVista / aspectoPantalla
-        return if (girado) {
-            // Fotograma girado: la zona visible es una banda HORIZONTAL del
-            // fotograma (todo el ancho, altura parcial centrada).
-            val altoVisible = (height * fraccion).toInt().coerceAtLeast(1)
-            val arriba = (height - altoVisible) / 2
-            registrarRecorte(width, altoVisible, width, height, rotacion)
-            PlanarYUVLuminanceSource(data, width, height, 0, arriba, width, altoVisible, false)
+        // Fraction of the dimension matching the width shown on screen.
+        val fraction = viewAspectRatio / screenAspectRatio
+        return if (rotated) {
+            // Rotated frame: the visible area is a HORIZONTAL band of the
+            // frame (full width, centered partial height).
+            val visibleHeight = (height * fraction).toInt().coerceAtLeast(1)
+            val top = (height - visibleHeight) / 2
+            logCrop(width, visibleHeight, width, height, rotation)
+            PlanarYUVLuminanceSource(data, width, height, 0, top, width, visibleHeight, false)
         } else {
-            // Fotograma sin girar: la zona visible es una franja VERTICAL.
-            val anchoVisible = (width * fraccion).toInt().coerceAtLeast(1)
-            val izquierda = (width - anchoVisible) / 2
-            registrarRecorte(anchoVisible, height, width, height, rotacion)
+            // Upright frame: the visible area is a VERTICAL strip.
+            val visibleWidth = (width * fraction).toInt().coerceAtLeast(1)
+            val left = (width - visibleWidth) / 2
+            logCrop(visibleWidth, height, width, height, rotation)
             PlanarYUVLuminanceSource(
-                data, width, height, izquierda, 0, anchoVisible, height, false
+                data, width, height, left, 0, visibleWidth, height, false
             )
         }
     }
 
-    /** Anota en el log (una sola vez) el recorte que se está aplicando. */
-    private fun registrarRecorte(
-        anchoAnalizado: Int,
-        altoAnalizado: Int,
-        anchoTotal: Int,
-        altoTotal: Int,
-        rotacion: Int
+    /** Logs (only once) the crop currently being applied. */
+    private fun logCrop(
+        analyzedWidth: Int,
+        analyzedHeight: Int,
+        totalWidth: Int,
+        totalHeight: Int,
+        rotation: Int
     ) {
-        if (recorteRegistrado) return
-        recorteRegistrado = true
+        if (cropLogged) return
+        cropLogged = true
         Log.d(
             TAG,
-            "fotograma ${anchoTotal}x${altoTotal} rotacion=$rotacion: se analiza " +
-                "${anchoAnalizado}x${altoAnalizado}"
+            "frame ${totalWidth}x${totalHeight} rotation=$rotation: analyzing " +
+                "${analyzedWidth}x${analyzedHeight}"
         )
     }
 }

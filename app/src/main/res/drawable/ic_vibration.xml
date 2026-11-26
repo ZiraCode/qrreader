@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Enlace. Icono de trazo (estilo Material Symbols Rounded), se tiñe con iconTint / tint. -->
+<!-- Vibration (phone with waves). Stroke icon (Material Symbols Rounded style), tinted with iconTint / tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+
+    <!-- Phone body -->
     <path
-        android:pathData="M10,14 a4,4 0 0 0 5.7,0 l3,-3 a4,4 0 0 0 -5.7,-5.7 l-1,1"
+        android:pathData="M10,4 h4 a1.5,1.5 0 0 1 1.5,1.5 v13 a1.5,1.5 0 0 1 -1.5,1.5 h-4 a1.5,1.5 0 0 1 -1.5,-1.5 v-13 a1.5,1.5 0 0 1 1.5,-1.5 z"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
+
+    <!-- Waves on both sides -->
     <path
-        android:pathData="M14,10 a4,4 0 0 0 -5.7,0 l-3,3 a4,4 0 0 0 5.7,5.7 l1,-1"
+        android:pathData="M6,9.5 a3.5,3.5 0 0 0 0,5 M3.5,8 a5,5 0 0 0 0,8 M18,9.5 a3.5,3.5 0 0 1 0,5 M20.5,8 a5,5 0 0 1 0,8"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="2"
         android:strokeLineCap="round"

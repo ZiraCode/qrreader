@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Una entrada del historial, con cabecera de día opcional ("Hoy", "Ayer", fecha).
-     Las esquinas de la tarjeta se ajustan por código según su posición en el grupo. -->
+<!-- One history entry, with an optional day header ("Today", "Yesterday", date).
+     The card corners are adjusted in code according to its position in the group. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -8,7 +8,7 @@
     android:orientation="vertical">
 
     <TextView
-        android:id="@+id/cabecera"
+        android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:accessibilityHeading="true"
@@ -21,7 +21,7 @@
         android:visibility="gone" />
 
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/tarjeta"
+        android:id="@+id/card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="2dp"
@@ -43,13 +43,13 @@
             android:paddingBottom="8dp">
 
             <ImageView
-                android:id="@+id/icono"
+                android:id="@+id/icon"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/fondo_icono_tipo"
+                android:background="@drawable/type_icon_background"
                 android:importantForAccessibility="no"
                 android:padding="7dp"
-                android:src="@drawable/ic_enlace"
+                android:src="@drawable/ic_link"
                 app:tint="?attr/colorPrimary" />
 
             <LinearLayout
@@ -60,7 +60,7 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/texto"
+                    android:id="@+id/text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
@@ -69,7 +69,7 @@
                     android:textColor="?attr/colorOnSurface" />
 
                 <TextView
-                    android:id="@+id/fecha"
+                    android:id="@+id/date"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
@@ -78,12 +78,12 @@
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/botonBorrar"
+                android:id="@+id/deleteButton"
                 style="@style/Widget.Material3.Button.IconButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:contentDescription="@string/borrar_entrada"
-                android:tooltipText="@string/borrar_entrada"
+                android:contentDescription="@string/delete_entry"
+                android:tooltipText="@string/delete_entry"
                 app:icon="@drawable/ic_trash"
                 app:iconSize="22dp"
                 app:iconTint="?attr/colorOnSurfaceVariant" />

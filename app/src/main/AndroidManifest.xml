@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- La cámara no es obligatoria para poder instalar la app,
-         pero sin ella no se puede escanear. -->
+    <!-- The camera is not required to install the app,
+         but without it there is nothing to scan. -->
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
@@ -11,8 +11,8 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- La añade una dependencia interna de CameraX (media3-common), pero la
-         app no usa la red para nada: se quita del manifiesto final. -->
+    <!-- Added by an internal CameraX dependency (media3-common), but the app
+         does not use the network at all: removed from the final manifest. -->
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
@@ -25,7 +25,7 @@
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Lector">
+        android:theme="@style/Theme.QrReader">
 
         <activity
             android:name=".MainActivity"
@@ -38,15 +38,15 @@
         </activity>
 
         <activity
-            android:name=".HistorialActivity"
+            android:name=".HistoryActivity"
             android:exported="false"
-            android:label="@string/historial"
+            android:label="@string/history"
             android:parentActivityName=".MainActivity" />
 
         <activity
-            android:name=".AjustesActivity"
+            android:name=".SettingsActivity"
             android:exported="false"
-            android:label="@string/ajustes"
+            android:label="@string/settings"
             android:parentActivityName=".MainActivity" />
     </application>
 </manifest>

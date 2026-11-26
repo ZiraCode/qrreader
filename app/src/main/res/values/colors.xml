@@ -1,7 +1,7 @@
 <resources>
     <color name="ic_launcher_background">#0F7B5F</color>
 
-    <!-- Paleta Material 3 a partir del verde del icono (#0F7B5F). Tema claro. -->
+    <!-- Material 3 palette built from the icon green (#0F7B5F). Light theme. -->
     <color name="md_primary">#0F7B5F</color>
     <color name="md_on_primary">#FFFFFF</color>
     <color name="md_primary_container">#A3F2D1</color>
@@ -21,13 +21,13 @@
     <color name="md_outline">#6F7975</color>
     <color name="md_outline_variant">#BFC9C3</color>
 
-    <!-- Controles sobre la cámara: siempre iguales, en claro y en oscuro -->
-    <color name="camara_vidrio">#C7101413</color>
-    <color name="camara_vidrio_suave">#A8101413</color>
-    <color name="camara_icono">#FFFFFF</color>
-    <color name="camara_acento">#8FD9BC</color>
-    <color name="camara_on_acento">#002117</color>
-    <color name="linterna_encendida">#FFDF8E</color>
-    <color name="on_linterna_encendida">#261A00</color>
-    <color name="velo">#99000000</color>
+    <!-- Controls over the camera: always the same, in light and dark -->
+    <color name="camera_glass">#C7101413</color>
+    <color name="camera_glass_soft">#A8101413</color>
+    <color name="camera_icon">#FFFFFF</color>
+    <color name="camera_accent">#8FD9BC</color>
+    <color name="camera_on_accent">#002117</color>
+    <color name="torch_lit">#FFDF8E</color>
+    <color name="on_torch_lit">#261A00</color>
+    <color name="scrim">#99000000</color>
 </resources>

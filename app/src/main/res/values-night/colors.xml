@@ -1,5 +1,5 @@
 <resources>
-    <!-- Paleta Material 3, tema oscuro -->
+    <!-- Material 3 palette, dark theme -->
     <color name="md_primary">#8FD9BC</color>
     <color name="md_on_primary">#00382A</color>
     <color name="md_primary_container">#00513E</color>

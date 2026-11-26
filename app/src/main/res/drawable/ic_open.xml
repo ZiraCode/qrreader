@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sonido (altavoz). Icono de trazo (estilo Material Symbols Rounded), se tiñe con iconTint / tint. -->
+<!-- Open outside the app. Stroke icon (Material Symbols Rounded style), tinted with iconTint / tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-
-    <!-- Altavoz -->
     <path
-        android:pathData="M4,9.5 h3.5 l4,-3.5 v12 l-4,-3.5 h-3.5 z"
+        android:pathData="M14,4 h6 v6"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-
-    <!-- Ondas de sonido -->
     <path
-        android:pathData="M14.5,10 a2.2,2.2 0 0 1 0,4 M17.5,8 a5,5 0 0 1 0,8"
+        android:pathData="M20,4 l-9,9"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M18,14 v5 a1,1 0 0 1 -1,1 H5 a1,1 0 0 1 -1,-1 V7 a1,1 0 0 1 1,-1 h5"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="2"
         android:strokeLineCap="round"

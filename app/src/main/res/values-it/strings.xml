@@ -1,22 +1,22 @@
 <resources>
     <string name="app_name">Lettore QR</string>
 
-    <!-- Scansione -->
+    <!-- Scanning -->
     <string name="hint_aim">Inquadra il codice QR</string>
     <string name="torch_on">Accendi la torcia</string>
     <string name="torch_off">Spegni la torcia</string>
 
-    <!-- Permesso della fotocamera -->
+    <!-- Camera permission -->
     <string name="permission_title">Permesso della fotocamera</string>
     <string name="permission_text">Per leggere i codici QR, l\'app deve usare la fotocamera. L\'immagine viene elaborata sul tuo telefono: non viene registrato nulla e non viene inviato nulla su Internet.</string>
     <string name="grant_permission">Consenti l\'uso della fotocamera</string>
     <string name="open_settings">Apri le impostazioni</string>
     <string name="permission_denied_hint">Se hai già negato il permesso, attivalo in Impostazioni → App → Lettore QR → Autorizzazioni.</string>
 
-    <!-- Risultato -->
+    <!-- Result -->
     <string name="result_title">Codice letto</string>
-    <string name="escanear">Scansiona ora</string>
-    <string name="captura_sin_codigo">Nessun codice rilevato. Avvicinati o ingrandisci con le dita.</string>
+    <string name="scan_now">Scansiona ora</string>
+    <string name="no_code_detected">Nessun codice rilevato. Avvicinati o ingrandisci con le dita.</string>
     <string name="copy">Copia</string>
     <string name="open">Apri</string>
     <string name="share">Condividi</string>
@@ -24,45 +24,45 @@
     <string name="copied">Copiato</string>
     <string name="clipboard_label">Codice QR letto</string>
 
-    <!-- Dialogo di sicurezza all\'apertura dei link -->
+    <!-- Security dialog when opening links -->
     <string name="open_dialog_title">Aprire questo link?</string>
     <string name="open_dialog_message">Stai per uscire dall\'app e aprire:\n\n%1$s\n\nControlla che il sito sia affidabile.</string>
-    <string name="enlace_sospechoso">Link sospetto: non può essere aperto</string>
-    <string name="aviso_dominio_internacional">Questo dominio usa lettere di altri alfabeti e potrebbe imitare un sito noto.</string>
+    <string name="suspicious_link">Link sospetto: non può essere aperto</string>
+    <string name="internationalized_domain_warning">Questo dominio usa lettere di altri alfabeti e potrebbe imitare un sito noto.</string>
 
-    <!-- Errori -->
+    <!-- Errors -->
     <string name="no_app_to_open">Nessuna app può aprirlo</string>
     <string name="camera_error">Impossibile avviare la fotocamera</string>
     <string name="error_generic">Si è verificato un errore</string>
 
-    <!-- Cronologia -->
-    <string name="historial">Cronologia</string>
-    <string name="volver">Indietro</string>
-    <string name="escanear_imagen">Scansiona un\'immagine dalla galleria</string>
-    <string name="historial_vacio">Non hai ancora scansionato nessun codice</string>
-    <string name="vaciar_historial">Svuota la cronologia</string>
-    <string name="vaciar_confirmar_titulo">Eliminare tutta la cronologia?</string>
-    <string name="vaciar_confirmar_mensaje">I %1$d codici salvati su questo telefono verranno eliminati. L\'operazione non può essere annullata.</string>
-    <string name="vaciar_aceptar">Elimina</string>
-    <string name="borrar_entrada">Elimina questa voce</string>
-    <string name="imagen_sin_codigo">Nessun codice QR trovato nell\'immagine</string>
-    <!-- Rediseño (estilo C) -->
+    <!-- History -->
+    <string name="history">Cronologia</string>
+    <string name="back">Indietro</string>
+    <string name="scan_from_gallery">Scansiona un\'immagine dalla galleria</string>
+    <string name="history_empty">Non hai ancora scansionato nessun codice</string>
+    <string name="clear_history">Svuota la cronologia</string>
+    <string name="clear_confirm_title">Eliminare tutta la cronologia?</string>
+    <string name="clear_confirm_message">I %1$d codici salvati su questo telefono verranno eliminati. L\'operazione non può essere annullata.</string>
+    <string name="clear_confirm_accept">Elimina</string>
+    <string name="delete_entry">Elimina questa voce</string>
+    <string name="image_no_code">Nessun codice QR trovato nell\'immagine</string>
+    <!-- Redesign (style C) -->
     <string name="type_link">Link</string>
     <string name="type_text">Testo</string>
     <string name="scan_short">Scansiona</string>
-    <string name="hoy">Oggi</string>
-    <string name="ayer">Ieri</string>
-    <string name="historial_tipo_hora">%1$s · %2$s</string>
-    <plurals name="historial_contador">
+    <string name="today">Oggi</string>
+    <string name="yesterday">Ieri</string>
+    <string name="history_type_time">%1$s · %2$s</string>
+    <plurals name="history_count">
         <item quantity="one">%1$d codice salvato su questo telefono</item>
         <item quantity="other">%1$d codici salvati su questo telefono</item>
     </plurals>
-    <!-- Impostazioni -->
-    <string name="ajustes">Impostazioni</string>
-    <string name="vibrar">Vibrazione</string>
-    <string name="sonido">Suono</string>
-    <string name="privacidad">Informativa sulla privacy</string>
-    <string name="acerca_de">Info</string>
-    <string name="acerca_texto">Lettore QR è un\'applicazione gratuita e senza pubblicità sviluppata da Ziracode. Funziona senza Internet: tutto ciò che scansioni viene elaborato sul tuo telefono e non lo lascia mai.</string>
+    <!-- Settings -->
+    <string name="settings">Impostazioni</string>
+    <string name="vibration">Vibrazione</string>
+    <string name="sound">Suono</string>
+    <string name="privacy_policy">Informativa sulla privacy</string>
+    <string name="about">Info</string>
+    <string name="about_text">Lettore QR è un\'applicazione gratuita e senza pubblicità sviluppata da Ziracode. Funziona senza Internet: tutto ciò che scansioni viene elaborato sul tuo telefono e non lo lascia mai.</string>
     <string name="version">Versione %1$s</string>
 </resources>

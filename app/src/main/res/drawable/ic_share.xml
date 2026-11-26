@@ -1,30 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ajustes (rueda dentada). Icono de trazo (estilo Material Symbols Rounded), se tiñe con iconTint / tint. -->
+<!-- Share. Stroke icon (Material Symbols Rounded style), tinted with iconTint / tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-
-    <!-- Anillo exterior -->
     <path
-        android:pathData="M12,4.8 a7.2,7.2 0 1 1 -0.01,0"
+        android:pathData="M15,5 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 Z"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-
-    <!-- Dientes (ocho, cada 45 grados) -->
     <path
-        android:pathData="M19.2,12 L21.4,12 M17.09,17.09 L18.65,18.65 M12,19.2 L12,21.4 M6.91,17.09 L5.35,18.65 M4.8,12 L2.6,12 M6.91,6.91 L5.35,5.35 M12,4.8 L12,2.6 M17.09,6.91 L18.65,5.35"
+        android:pathData="M3,12 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 Z"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-
-    <!-- Centro -->
     <path
-        android:pathData="M12,8.8 a3.2,3.2 0 1 1 -0.01,0"
+        android:pathData="M15,19 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.6,13.5 l6.8,4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M15.4,6.5 l-6.8,4"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="2"
         android:strokeLineCap="round"

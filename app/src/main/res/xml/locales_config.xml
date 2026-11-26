@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Idiomas soportados: permite elegir el idioma de la app por separado
-     en Ajustes del sistema (Android 13 o superior). -->
+<!-- Supported languages: lets you choose the app language separately
+     in system settings (Android 13 or higher). -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
     <locale android:name="es" />

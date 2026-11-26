@@ -1,22 +1,22 @@
 <resources>
     <string name="app_name">二维码扫描器</string>
 
-    <!-- 扫描 -->
+    <!-- Scanning -->
     <string name="hint_aim">对准二维码</string>
     <string name="torch_on">打开手电筒</string>
     <string name="torch_off">关闭手电筒</string>
 
-    <!-- 相机权限 -->
+    <!-- Camera permission -->
     <string name="permission_title">相机权限</string>
     <string name="permission_text">读取二维码需要使用相机。图像仅在您的手机上处理：不会录制任何内容，也不会向互联网发送任何数据。</string>
     <string name="grant_permission">允许使用相机</string>
     <string name="open_settings">打开设置</string>
     <string name="permission_denied_hint">如果您之前拒绝过该权限，请在“设置 → 应用 → 二维码扫描器 → 权限”中开启。</string>
 
-    <!-- 结果 -->
+    <!-- Result -->
     <string name="result_title">已读取的码</string>
-    <string name="escanear">立即扫描</string>
-    <string name="captura_sin_codigo">未检测到二维码。请靠近，或用手指放大。</string>
+    <string name="scan_now">立即扫描</string>
+    <string name="no_code_detected">未检测到二维码。请靠近，或用手指放大。</string>
     <string name="copy">复制</string>
     <string name="open">打开</string>
     <string name="share">分享</string>
@@ -24,45 +24,45 @@
     <string name="copied">已复制</string>
     <string name="clipboard_label">读取的二维码</string>
 
-    <!-- 打开链接时的安全提示 -->
+    <!-- Security dialog when opening links -->
     <string name="open_dialog_title">打开此链接？</string>
     <string name="open_dialog_message">您即将离开应用并打开：\n\n%1$s\n\n请确认该网站可信。</string>
-    <string name="enlace_sospechoso">可疑链接：无法打开</string>
-    <string name="aviso_dominio_internacional">该域名使用了其他字母表中的字母，可能在冒充知名网站。</string>
+    <string name="suspicious_link">可疑链接：无法打开</string>
+    <string name="internationalized_domain_warning">该域名使用了其他字母表中的字母，可能在冒充知名网站。</string>
 
-    <!-- 错误 -->
+    <!-- Errors -->
     <string name="no_app_to_open">没有应用可以打开它</string>
     <string name="camera_error">无法启动相机</string>
     <string name="error_generic">发生错误</string>
 
-    <!-- 历史记录 -->
-    <string name="historial">历史记录</string>
-    <string name="volver">返回</string>
-    <string name="escanear_imagen">扫描相册中的图片</string>
-    <string name="historial_vacio">您还没有扫描过任何码</string>
-    <string name="vaciar_historial">清空历史记录</string>
-    <string name="vaciar_confirmar_titulo">删除全部历史记录？</string>
-    <string name="vaciar_confirmar_mensaje">将删除保存在此手机上的 %1$d 条记录。此操作无法撤销。</string>
-    <string name="vaciar_aceptar">删除</string>
-    <string name="borrar_entrada">删除此条目</string>
-    <string name="imagen_sin_codigo">图片中未找到二维码</string>
-    <!-- Rediseño (estilo C) -->
+    <!-- History -->
+    <string name="history">历史记录</string>
+    <string name="back">返回</string>
+    <string name="scan_from_gallery">扫描相册中的图片</string>
+    <string name="history_empty">您还没有扫描过任何码</string>
+    <string name="clear_history">清空历史记录</string>
+    <string name="clear_confirm_title">删除全部历史记录？</string>
+    <string name="clear_confirm_message">将删除保存在此手机上的 %1$d 条记录。此操作无法撤销。</string>
+    <string name="clear_confirm_accept">删除</string>
+    <string name="delete_entry">删除此条目</string>
+    <string name="image_no_code">图片中未找到二维码</string>
+    <!-- Redesign (style C) -->
     <string name="type_link">链接</string>
     <string name="type_text">文本</string>
     <string name="scan_short">扫描</string>
-    <string name="hoy">今天</string>
-    <string name="ayer">昨天</string>
-    <string name="historial_tipo_hora">%1$s · %2$s</string>
-    <plurals name="historial_contador">
+    <string name="today">今天</string>
+    <string name="yesterday">昨天</string>
+    <string name="history_type_time">%1$s · %2$s</string>
+    <plurals name="history_count">
         <item quantity="one">此手机上保存了 %1$d 个二维码</item>
         <item quantity="other">此手机上保存了 %1$d 个二维码</item>
     </plurals>
-    <!-- 设置 -->
-    <string name="ajustes">设置</string>
-    <string name="vibrar">振动</string>
-    <string name="sonido">声音</string>
-    <string name="privacidad">隐私政策</string>
-    <string name="acerca_de">关于</string>
-    <string name="acerca_texto">二维码扫描器由 Ziracode 开发，免费且无广告。无需联网即可使用：扫描的所有内容都在手机上处理，绝不会离开你的设备。</string>
+    <!-- Settings -->
+    <string name="settings">设置</string>
+    <string name="vibration">振动</string>
+    <string name="sound">声音</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="about">关于</string>
+    <string name="about_text">二维码扫描器由 Ziracode 开发，免费且无广告。无需联网即可使用：扫描的所有内容都在手机上处理，绝不会离开你的设备。</string>
     <string name="version">版本 %1$s</string>
 </resources>

@@ -1,0 +1,67 @@
+package com.ziracode.qrreader
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LinkSafetyTest {
+
+    @Test
+    fun normalLinks() {
+        assertEquals("example.com", LinkSafety.safeDomain("https://example.com"))
+        assertEquals("example.com", LinkSafety.safeDomain("HTTPS://Example.COM/ruta?a=1#x"))
+        assertEquals("sub.example.com", LinkSafety.safeDomain("http://sub.example.com:8080/"))
+        assertEquals("[::1]", LinkSafety.safeDomain("http://[::1]:8080/"))
+    }
+
+    @Test
+    fun backslashNotOpened() {
+        // android.net.Uri would report "google.com"; Chrome would open malo.com.
+        assertNull(LinkSafety.safeDomain("https://malo.com\\@google.com"))
+        assertNull(LinkSafety.safeDomain("https://malo.com\\.google.com/"))
+    }
+
+    @Test
+    fun userInAddressNotOpened() {
+        assertNull(LinkSafety.safeDomain("https://google.com@malo.com/"))
+        assertNull(LinkSafety.safeDomain("https://user:pass@malo.com/"))
+    }
+
+    @Test
+    fun hiddenCharactersNotOpened() {
+        assertNull(LinkSafety.safeDomain("https://example.com/\u202Efdp.exe"))
+        assertNull(LinkSafety.safeDomain("https://exa\u200Bmple.com"))
+        assertNull(LinkSafety.safeDomain("https://example.com/a b"))
+        assertNull(LinkSafety.safeDomain("https://example.com\n/"))
+        assertNull(LinkSafety.safeDomain(" https://example.com"))
+    }
+
+    @Test
+    fun encodedOrMalformedDomainNotOpened() {
+        assertNull(LinkSafety.safeDomain("https://%67oogle.com/"))
+        assertNull(LinkSafety.safeDomain("https://"))
+        assertNull(LinkSafety.safeDomain("https:///ruta"))
+        assertNull(LinkSafety.safeDomain("https://ex..com"))
+        assertNull(LinkSafety.safeDomain("https://exa_mple.com"))
+    }
+
+    @Test
+    fun otherSchemesNotOpened() {
+        assertNull(LinkSafety.safeDomain("javascript:alert(1)"))
+        assertNull(LinkSafety.safeDomain("intent://x#Intent;scheme=http;end"))
+        assertNull(LinkSafety.safeDomain("file:///sdcard/a"))
+        assertNull(LinkSafety.safeDomain("WIFI:S:red;T:WPA;P:clave;;"))
+        assertFalse(LinkSafety.isLink("javascript:alert(1)"))
+    }
+
+    @Test
+    fun internationalDomainsShownInPunycode() {
+        // "apple.com" written with a Cyrillic "a" (U+0430).
+        val domain = LinkSafety.safeDomain("https://\u0430pple.com/")
+        assertEquals("xn--pple-43d.com", domain)
+        assertTrue(LinkSafety.isInternationalized(domain!!))
+        assertFalse(LinkSafety.isInternationalized("apple.com"))
+    }
+}

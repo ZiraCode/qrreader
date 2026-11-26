@@ -1,22 +1,22 @@
 <resources>
     <string name="app_name">QR-Leser</string>
 
-    <!-- Scannen -->
+    <!-- Scanning -->
     <string name="hint_aim">Auf den QR-Code richten</string>
     <string name="torch_on">Taschenlampe einschalten</string>
     <string name="torch_off">Taschenlampe ausschalten</string>
 
-    <!-- Kameraberechtigung -->
+    <!-- Camera permission -->
     <string name="permission_title">Kameraberechtigung</string>
     <string name="permission_text">Um QR-Codes zu lesen, benötigt die App die Kamera. Das Bild wird auf Ihrem eigenen Telefon verarbeitet: Es wird nichts aufgenommen und nichts ins Internet gesendet.</string>
     <string name="grant_permission">Kameranutzung erlauben</string>
     <string name="open_settings">Einstellungen öffnen</string>
     <string name="permission_denied_hint">Falls Sie die Berechtigung bereits abgelehnt haben, aktivieren Sie sie unter Einstellungen → Apps → QR-Leser → Berechtigungen.</string>
 
-    <!-- Ergebnis -->
+    <!-- Result -->
     <string name="result_title">Code gelesen</string>
-    <string name="escanear">Jetzt scannen</string>
-    <string name="captura_sin_codigo">Kein Code erkannt. Näher herangehen oder mit den Fingern vergrößern.</string>
+    <string name="scan_now">Jetzt scannen</string>
+    <string name="no_code_detected">Kein Code erkannt. Näher herangehen oder mit den Fingern vergrößern.</string>
     <string name="copy">Kopieren</string>
     <string name="open">Öffnen</string>
     <string name="share">Teilen</string>
@@ -24,45 +24,45 @@
     <string name="copied">Kopiert</string>
     <string name="clipboard_label">Gelesener QR-Code</string>
 
-    <!-- Sicherheitsdialog beim Öffnen von Links -->
+    <!-- Security dialog when opening links -->
     <string name="open_dialog_title">Diesen Link öffnen?</string>
     <string name="open_dialog_message">Sie verlassen die App und öffnen:\n\n%1$s\n\nPrüfen Sie, ob die Seite vertrauenswürdig ist.</string>
-    <string name="enlace_sospechoso">Verdächtiger Link: kann nicht geöffnet werden</string>
-    <string name="aviso_dominio_internacional">Diese Domain verwendet Buchstaben aus anderen Alphabeten und könnte eine bekannte Seite nachahmen.</string>
+    <string name="suspicious_link">Verdächtiger Link: kann nicht geöffnet werden</string>
+    <string name="internationalized_domain_warning">Diese Domain verwendet Buchstaben aus anderen Alphabeten und könnte eine bekannte Seite nachahmen.</string>
 
-    <!-- Fehler -->
+    <!-- Errors -->
     <string name="no_app_to_open">Keine App kann dies öffnen</string>
     <string name="camera_error">Die Kamera konnte nicht gestartet werden</string>
     <string name="error_generic">Ein Fehler ist aufgetreten</string>
 
-    <!-- Verlauf -->
-    <string name="historial">Verlauf</string>
-    <string name="volver">Zurück</string>
-    <string name="escanear_imagen">Bild aus der Galerie scannen</string>
-    <string name="historial_vacio">Sie haben noch keinen Code gescannt</string>
-    <string name="vaciar_historial">Verlauf leeren</string>
-    <string name="vaciar_confirmar_titulo">Ganzen Verlauf löschen?</string>
-    <string name="vaciar_confirmar_mensaje">Die %1$d auf diesem Telefon gespeicherten Codes werden gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
-    <string name="vaciar_aceptar">Löschen</string>
-    <string name="borrar_entrada">Diesen Eintrag löschen</string>
-    <string name="imagen_sin_codigo">Kein QR-Code im Bild gefunden</string>
-    <!-- Rediseño (estilo C) -->
+    <!-- History -->
+    <string name="history">Verlauf</string>
+    <string name="back">Zurück</string>
+    <string name="scan_from_gallery">Bild aus der Galerie scannen</string>
+    <string name="history_empty">Sie haben noch keinen Code gescannt</string>
+    <string name="clear_history">Verlauf leeren</string>
+    <string name="clear_confirm_title">Ganzen Verlauf löschen?</string>
+    <string name="clear_confirm_message">Die %1$d auf diesem Telefon gespeicherten Codes werden gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="clear_confirm_accept">Löschen</string>
+    <string name="delete_entry">Diesen Eintrag löschen</string>
+    <string name="image_no_code">Kein QR-Code im Bild gefunden</string>
+    <!-- Redesign (style C) -->
     <string name="type_link">Link</string>
     <string name="type_text">Text</string>
     <string name="scan_short">Scannen</string>
-    <string name="hoy">Heute</string>
-    <string name="ayer">Gestern</string>
-    <string name="historial_tipo_hora">%1$s · %2$s</string>
-    <plurals name="historial_contador">
+    <string name="today">Heute</string>
+    <string name="yesterday">Gestern</string>
+    <string name="history_type_time">%1$s · %2$s</string>
+    <plurals name="history_count">
         <item quantity="one">%1$d Code auf diesem Handy gespeichert</item>
         <item quantity="other">%1$d Codes auf diesem Handy gespeichert</item>
     </plurals>
-    <!-- Einstellungen -->
-    <string name="ajustes">Einstellungen</string>
-    <string name="vibrar">Vibration</string>
-    <string name="sonido">Ton</string>
-    <string name="privacidad">Datenschutzerklärung</string>
-    <string name="acerca_de">Über</string>
-    <string name="acerca_texto">QR-Leser ist eine kostenlose App ohne Werbung, entwickelt von Ziracode. Sie funktioniert ohne Internet: Alles, was du scannst, wird auf deinem Telefon verarbeitet und verlässt es nie.</string>
+    <!-- Settings -->
+    <string name="settings">Einstellungen</string>
+    <string name="vibration">Vibration</string>
+    <string name="sound">Ton</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
+    <string name="about">Über</string>
+    <string name="about_text">QR-Leser ist eine kostenlose App ohne Werbung, entwickelt von Ziracode. Sie funktioniert ohne Internet: Alles, was du scannst, wird auf deinem Telefon verarbeitet und verlässt es nie.</string>
     <string name="version">Version %1$s</string>
 </resources>
