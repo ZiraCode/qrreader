@@ -62,7 +62,6 @@
     <string name="vibrar">バイブレーション</string>
     <string name="sonido">サウンド</string>
     <string name="privacidad">プライバシーポリシー</string>
-    <string name="privacidad_pendiente">プライバシーポリシーは近日公開予定です</string>
     <string name="acerca_de">このアプリについて</string>
     <string name="acerca_texto">QRリーダーはZiracodeが開発した、無料で広告のないアプリです。インターネットなしで動作します。スキャンした内容はすべて端末上で処理され、外部に送信されることはありません。</string>
     <string name="version">バージョン %1$s</string>

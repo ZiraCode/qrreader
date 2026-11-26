@@ -12,10 +12,8 @@ import com.ziracode.qrreader.databinding.ActivityAjustesBinding
  * Ajustes de la app: vibración y sonido al detectar un código, política de
  * privacidad y "acerca de".
  *
- * La política de privacidad vivirá en una página web (la ficha de Play Store
- * también la enlaza). Mientras la página no exista, se avisa al usuario en
- * lugar de abrir nada; cuando esté lista basta con poner su URL en
- * [URL_PRIVACIDAD].
+ * La política de privacidad está publicada en GitHub Pages
+ * ([BASE_URL_PRIVACIDAD]); la ficha de Play Store enlaza la misma página.
  */
 class AjustesActivity : AppCompatActivity() {
 
@@ -45,14 +43,17 @@ class AjustesActivity : AppCompatActivity() {
     }
 
     private fun abrirPrivacidad() {
-        if (URL_PRIVACIDAD.isEmpty()) {
-            Toast.makeText(this, R.string.privacidad_pendiente, Toast.LENGTH_SHORT).show()
-            return
+        // La política está publicada en español e inglés: se abre la versión del
+        // idioma de la app (inglés como fallback, igual que los recursos).
+        val pagina = if (resources.configuration.locales[0].language == "es") {
+            "privacidad.html"
+        } else {
+            "privacy.html"
         }
         try {
             // BROWSABLE: solo apps preparadas para abrir enlaces de la web.
             startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse(URL_PRIVACIDAD))
+                Intent(Intent.ACTION_VIEW, Uri.parse("$BASE_URL_PRIVACIDAD/$pagina"))
                     .addCategory(Intent.CATEGORY_BROWSABLE)
             )
         } catch (_: Exception) {
@@ -76,10 +77,7 @@ class AjustesActivity : AppCompatActivity() {
     }
 
     companion object {
-        /**
-         * URL de la política de privacidad. TODO: publicar la página
-         * (p. ej. GitHub Pages) y pegar aquí la dirección definitiva.
-         */
-        private const val URL_PRIVACIDAD = ""
+        /** Base de la política de privacidad (ES y EN), publicada en GitHub Pages. */
+        private const val BASE_URL_PRIVACIDAD = "https://ziracode.github.io/qrreader"
     }
 }

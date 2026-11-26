@@ -62,7 +62,6 @@
     <string name="vibrar">振动</string>
     <string name="sonido">声音</string>
     <string name="privacidad">隐私政策</string>
-    <string name="privacidad_pendiente">隐私政策即将推出</string>
     <string name="acerca_de">关于</string>
     <string name="acerca_texto">二维码扫描器由 Ziracode 开发，免费且无广告。无需联网即可使用：扫描的所有内容都在手机上处理，绝不会离开你的设备。</string>
     <string name="version">版本 %1$s</string>

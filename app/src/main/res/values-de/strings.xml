@@ -62,7 +62,6 @@
     <string name="vibrar">Vibration</string>
     <string name="sonido">Ton</string>
     <string name="privacidad">Datenschutzerklärung</string>
-    <string name="privacidad_pendiente">Die Datenschutzerklärung ist in Kürze verfügbar</string>
     <string name="acerca_de">Über</string>
     <string name="acerca_texto">QR-Leser ist eine kostenlose App ohne Werbung, entwickelt von Ziracode. Sie funktioniert ohne Internet: Alles, was du scannst, wird auf deinem Telefon verarbeitet und verlässt es nie.</string>
     <string name="version">Version %1$s</string>
