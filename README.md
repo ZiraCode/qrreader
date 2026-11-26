@@ -70,7 +70,7 @@ Without Internet permission and without data collection, everything happens
 on your phone. The camera is used only to read codes, and the history stays in
 the app's local storage.
 
-Read the full [privacy policy](https://ziracode.github.io/qrreader/privacidad.html).
+Read the full [privacy policy](https://ziracode.github.io/qrreader/privacy.html).
 
 ## Requirements
 
