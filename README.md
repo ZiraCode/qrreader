@@ -31,6 +31,12 @@ Disponible en: **español, inglés (por defecto), alemán, francés, italiano,
 chino y japonés**. En Android 13 o superior se puede elegir otro idioma solo
 para esta app en los ajustes del sistema.
 
+## Privacidad
+
+Sin permiso de Internet y sin recogida de datos: todo ocurre en el móvil.
+La [política de privacidad](https://ziracode.github.io/qrreader/privacidad.html)
+está publicada en la web de Ziracode.
+
 ## Compilar
 
 ```
@@ -47,4 +53,6 @@ El APK de pruebas queda en `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Licencia
 
-Por decidir (Apache-2.0 o MIT).
+MIT — ver [LICENSE](LICENSE).
+
+Las dependencias principales (CameraX y ZXing) son Apache-2.0.
