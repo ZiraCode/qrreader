@@ -42,5 +42,11 @@
             android:exported="false"
             android:label="@string/historial"
             android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".AjustesActivity"
+            android:exported="false"
+            android:label="@string/ajustes"
+            android:parentActivityName=".MainActivity" />
     </application>
 </manifest>

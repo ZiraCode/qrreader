@@ -148,8 +148,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonTorch"
                         style="@style/Widget.Lector.BotonCamara"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:contentDescription="@string/torch_on"
                         android:tooltipText="@string/torch_on"
                         android:visibility="gone"
@@ -158,8 +158,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonGallery"
                         style="@style/Widget.Lector.BotonCamara"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_marginStart="4dp"
                         android:contentDescription="@string/escanear_imagen"
                         android:tooltipText="@string/escanear_imagen"
@@ -168,12 +168,22 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonHistory"
                         style="@style/Widget.Lector.BotonCamara"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_marginStart="4dp"
                         android:contentDescription="@string/historial"
                         android:tooltipText="@string/historial"
                         app:icon="@drawable/ic_historial" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonAjustes"
+                        style="@style/Widget.Lector.BotonCamara"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="4dp"
+                        android:contentDescription="@string/ajustes"
+                        android:tooltipText="@string/ajustes"
+                        app:icon="@drawable/ic_ajustes" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -257,7 +267,7 @@
                     android:layout_height="40dp"
                     android:background="@drawable/fondo_icono_tipo"
                     android:importantForAccessibility="no"
-                    android:padding="9dp"
+                    android:padding="7dp"
                     android:src="@drawable/ic_enlace"
                     app:tint="?attr/colorPrimary" />
 

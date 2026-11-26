@@ -58,4 +58,13 @@
         <item quantity="one">%1$d code saved on this phone</item>
         <item quantity="other">%1$d codes saved on this phone</item>
     </plurals>
+    <!-- Ajustes -->
+    <string name="ajustes">Settings</string>
+    <string name="vibrar">Vibration</string>
+    <string name="sonido">Sound</string>
+    <string name="privacidad">Privacy policy</string>
+    <string name="privacidad_pendiente">The privacy policy will be available soon</string>
+    <string name="acerca_de">About</string>
+    <string name="acerca_texto">QR Reader is a free, ad-free app developed by Ziracode. It works without the Internet: everything you scan is processed on your phone and never leaves it.</string>
+    <string name="version">Version %1$s</string>
 </resources>

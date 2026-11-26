@@ -11,7 +11,8 @@ no necesita conexión a Internet y pesa pocos megas.
 - Muestra el resultado en letra grande
 - Copiar, abrir enlace (con aviso de seguridad) y compartir
 - Botón de linterna
-- Vibra al detectar el código
+- Vibra y suena al detectar el código (desactivable en Ajustes)
+- Ajustes: vibración, sonido, política de privacidad y "acerca de"
 
 ## Qué NO hace
 

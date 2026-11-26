@@ -48,7 +48,7 @@
                 android:layout_height="40dp"
                 android:background="@drawable/fondo_icono_tipo"
                 android:importantForAccessibility="no"
-                android:padding="10dp"
+                android:padding="7dp"
                 android:src="@drawable/ic_enlace"
                 app:tint="?attr/colorPrimary" />
 

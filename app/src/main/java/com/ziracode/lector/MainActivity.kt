@@ -169,6 +169,9 @@ class MainActivity : AppCompatActivity() {
                     .build()
             )
         }
+        binding.buttonAjustes.setOnClickListener {
+            startActivity(Intent(this, AjustesActivity::class.java))
+        }
         binding.buttonScan.setOnClickListener { capturarYAnalizar() }
 
         // Si la pantalla se ha recreado (giro, modo oscuro, idioma...) con un
@@ -328,8 +331,9 @@ class MainActivity : AppCompatActivity() {
         if (texto == currentResult) return
         currentResult = texto
         Historial.anadir(this, texto)
-        vibrate()
-        beep()
+        // Los avisos se pueden desactivar en Ajustes.
+        if (Ajustes.vibrar(this)) vibrate()
+        if (Ajustes.sonido(this)) beep()
         // Paramos la cámara mientras se muestra el resultado: ahorra batería
         // y garantiza que no se graba nada.
         cameraProvider?.unbindAll()

@@ -57,4 +57,13 @@
         <item quantity="one">%1$d código guardado en este móvil</item>
         <item quantity="other">%1$d códigos guardados en este móvil</item>
     </plurals>
+    <!-- Ajustes -->
+    <string name="ajustes">Ajustes</string>
+    <string name="vibrar">Vibración</string>
+    <string name="sonido">Sonido</string>
+    <string name="privacidad">Política de privacidad</string>
+    <string name="privacidad_pendiente">La política de privacidad estará disponible en breve</string>
+    <string name="acerca_de">Acerca de</string>
+    <string name="acerca_texto">Lector QR es una aplicación gratuita y sin anuncios desarrollada por Ziracode. Funciona sin Internet: todo lo que escaneas se procesa en tu teléfono y nunca sale de él.</string>
+    <string name="version">Versión %1$s</string>
 </resources>
