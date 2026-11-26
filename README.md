@@ -135,6 +135,20 @@ project root (ignored by git). Without them the release is built unsigned.
 No Jetpack Compose and no extra libraries: the classic View toolkit keeps the
 app small and fast on older devices.
 
+## Development
+
+QR Reader was built by a small human–AI team:
+
+| Role | Who |
+|---|---|
+| Project lead | [Ziracode](https://ziracode.github.io) |
+| Senior developer | **GLM-5.3** via OpenCode |
+| Junior developer | **Claude Opus**, design and review |
+
+Ziracode and GLM-5.3 planned the project together, and **100% of the code was
+written by GLM-5.3**. Claude Opus took part as a junior developer, contributing
+design work and reviewing the code along the way.
+
 ## License
 
 Released under the [MIT License](LICENSE).

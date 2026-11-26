@@ -137,6 +137,20 @@ raíz del proyecto (ignorado por git). Sin ellos, el release se compila sin firm
 Sin Jetpack Compose ni librerías de más: la interfaz clásica con Views mantiene
 la app pequeña y rápida en móviles antiguos.
 
+## Desarrollo
+
+Lector QR lo ha construido un pequeño equipo de humano e IA:
+
+| Rol | Quién |
+|---|---|
+| Líder de proyecto | [Ziracode](https://ziracode.github.io) |
+| Programador senior | **GLM-5.3** desde OpenCode |
+| Programador junior | **Claude Opus**, diseño y revisión |
+
+Ziracode y GLM-5.3 planificaron el proyecto juntos, y el **100 % del código lo
+escribió GLM-5.3**. Claude Opus participó como programador junior, aportando
+tareas de diseño y de revisión del código.
+
 ## Licencia
 
 Publicada bajo la [licencia MIT](LICENSE).

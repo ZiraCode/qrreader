@@ -18,3 +18,7 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Private development notes, not part of the project
+AGENTS.md
+PLAN.md
