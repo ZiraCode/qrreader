@@ -15,9 +15,8 @@
     <string name="permission_denied_hint">If you already denied the permission, enable it in Settings → Apps → QR Reader → Permissions.</string>
 
     <!-- Result -->
-    <string name="result_title">Code read</string>
     <string name="scan_now">Scan now</string>
-    <string name="no_code_detected">No code detected. Move closer or pinch to zoom.</string>
+    <string name="capture_no_code">No code detected. Move closer or pinch to zoom.</string>
     <string name="copy">Copy</string>
     <string name="open">Open</string>
     <string name="share">Share</string>
@@ -47,7 +46,7 @@
     <string name="clear_confirm_accept">Delete</string>
     <string name="delete_entry">Delete this entry</string>
     <string name="image_no_code">No QR code found in the image</string>
-    <!-- Redesign (style C) -->
+    <!-- Code types and history labels -->
     <string name="type_link">Link</string>
     <string name="type_text">Text</string>
     <string name="scan_short">Scan</string>

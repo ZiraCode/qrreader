@@ -5,38 +5,40 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Firma del release: los secretos nunca tocan el repositorio.
-// Se leen de variables de entorno (LECTOR_STORE_FILE, LECTOR_STORE_PASSWORD,
-// LECTOR_KEY_ALIAS, LECTOR_KEY_PASSWORD) y, si faltan, del archivo
-// keystore.properties de la raíz del proyecto (ya está en .gitignore).
-val propiedadesFirma = Properties()
-val archivoFirma = rootProject.file("keystore.properties")
-if (archivoFirma.exists()) {
-    archivoFirma.inputStream().use { propiedadesFirma.load(it) }
+// Release signing: secrets never touch the repository.
+// They are read from environment variables (LECTOR_STORE_FILE, LECTOR_STORE_PASSWORD,
+// LECTOR_KEY_ALIAS, LECTOR_KEY_PASSWORD) and, if missing, from the
+// keystore.properties file at the project root (already in .gitignore).
+val signingProperties = Properties()
+val signingPropertiesFile = rootProject.file("keystore.properties")
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.inputStream().use { signingProperties.load(it) }
 }
 
-fun datoFirma(entorno: String, propiedad: String): String? =
-    System.getenv(entorno)?.takeIf { it.isNotBlank() }
-        ?: propiedadesFirma.getProperty(propiedad)?.takeIf { it.isNotBlank() }
+fun signingValue(envVar: String, property: String): String? =
+    System.getenv(envVar)?.takeIf { it.isNotBlank() }
+        ?: signingProperties.getProperty(property)?.takeIf { it.isNotBlank() }
 
 android {
     namespace = "com.ziracode.qrreader"
     compileSdk = 36
 
-    // Datos de la firma; si falta alguno, el release se compila sin firmar
-    // (igual que hasta ahora), asi que el proyecto nunca se rompe por esto.
-    val ficheroAlmacen = datoFirma("LECTOR_STORE_FILE", "storeFile")?.let { rootProject.file(it) }
-    val claveAlmacen = datoFirma("LECTOR_STORE_PASSWORD", "storePassword")
-    val aliasFirma = datoFirma("LECTOR_KEY_ALIAS", "keyAlias")
-    val claveFirma = datoFirma("LECTOR_KEY_PASSWORD", "keyPassword")
+    // Signing data; if any value is missing, the release is built unsigned,
+    // so the project never breaks because of this.
+    val releaseStoreFile = signingValue("LECTOR_STORE_FILE", "storeFile")?.let { rootProject.file(it) }
+    val releaseStorePassword = signingValue("LECTOR_STORE_PASSWORD", "storePassword")
+    val releaseKeyAlias = signingValue("LECTOR_KEY_ALIAS", "keyAlias")
+    val releaseKeyPassword = signingValue("LECTOR_KEY_PASSWORD", "keyPassword")
 
-    if (ficheroAlmacen != null && claveAlmacen != null && aliasFirma != null && claveFirma != null) {
+    if (releaseStoreFile != null && releaseStorePassword != null &&
+        releaseKeyAlias != null && releaseKeyPassword != null
+    ) {
         signingConfigs {
             create("release") {
-                storeFile = ficheroAlmacen
-                storePassword = claveAlmacen
-                keyAlias = aliasFirma
-                keyPassword = claveFirma
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }
@@ -83,16 +85,16 @@ dependencies {
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
-    // Cámara: CameraX (Apache-2.0)
+    // Camera: CameraX (Apache-2.0)
     val camerax = "1.6.2"
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
 
-    // Decodificación de QR: ZXing core (Apache-2.0), sin red
+    // QR decoding: ZXing core (Apache-2.0), no network
     implementation("com.google.zxing:core:3.5.4")
 
-    // Tests unitarios en la JVM
+    // JVM unit tests
     testImplementation("junit:junit:4.13.2")
 }

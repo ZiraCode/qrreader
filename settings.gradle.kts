@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "lector"
+rootProject.name = "qrreader"
 include(":app")

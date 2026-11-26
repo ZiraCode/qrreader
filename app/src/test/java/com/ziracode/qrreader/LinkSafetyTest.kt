@@ -11,22 +11,22 @@ class LinkSafetyTest {
     @Test
     fun normalLinks() {
         assertEquals("example.com", LinkSafety.safeDomain("https://example.com"))
-        assertEquals("example.com", LinkSafety.safeDomain("HTTPS://Example.COM/ruta?a=1#x"))
+        assertEquals("example.com", LinkSafety.safeDomain("HTTPS://Example.COM/path?a=1#x"))
         assertEquals("sub.example.com", LinkSafety.safeDomain("http://sub.example.com:8080/"))
         assertEquals("[::1]", LinkSafety.safeDomain("http://[::1]:8080/"))
     }
 
     @Test
     fun backslashNotOpened() {
-        // android.net.Uri would report "google.com"; Chrome would open malo.com.
-        assertNull(LinkSafety.safeDomain("https://malo.com\\@google.com"))
-        assertNull(LinkSafety.safeDomain("https://malo.com\\.google.com/"))
+        // android.net.Uri would report "google.com"; Chrome would open evil.com.
+        assertNull(LinkSafety.safeDomain("https://evil.com\\@google.com"))
+        assertNull(LinkSafety.safeDomain("https://evil.com\\.google.com/"))
     }
 
     @Test
     fun userInAddressNotOpened() {
-        assertNull(LinkSafety.safeDomain("https://google.com@malo.com/"))
-        assertNull(LinkSafety.safeDomain("https://user:pass@malo.com/"))
+        assertNull(LinkSafety.safeDomain("https://google.com@evil.com/"))
+        assertNull(LinkSafety.safeDomain("https://user:pass@evil.com/"))
     }
 
     @Test
@@ -42,7 +42,7 @@ class LinkSafetyTest {
     fun encodedOrMalformedDomainNotOpened() {
         assertNull(LinkSafety.safeDomain("https://%67oogle.com/"))
         assertNull(LinkSafety.safeDomain("https://"))
-        assertNull(LinkSafety.safeDomain("https:///ruta"))
+        assertNull(LinkSafety.safeDomain("https:///path"))
         assertNull(LinkSafety.safeDomain("https://ex..com"))
         assertNull(LinkSafety.safeDomain("https://exa_mple.com"))
     }
@@ -52,7 +52,7 @@ class LinkSafetyTest {
         assertNull(LinkSafety.safeDomain("javascript:alert(1)"))
         assertNull(LinkSafety.safeDomain("intent://x#Intent;scheme=http;end"))
         assertNull(LinkSafety.safeDomain("file:///sdcard/a"))
-        assertNull(LinkSafety.safeDomain("WIFI:S:red;T:WPA;P:clave;;"))
+        assertNull(LinkSafety.safeDomain("WIFI:S:home;T:WPA;P:secret;;"))
         assertFalse(LinkSafety.isLink("javascript:alert(1)"))
     }
 

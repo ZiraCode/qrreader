@@ -9,9 +9,9 @@ import java.util.Locale
  * Safety checks for the links read from QR codes.
  *
  * A QR code can carry a URL crafted so the domain shown to the user is not
- * the one the browser actually opens. For example, `https://malo.com\@google.com`:
+ * the one the browser actually opens. For example, `https://evil.com\@google.com`:
  * android.net.Uri would report "google.com", but Chrome treats the backslash
- * as "/" and opens malo.com. That is why "Open" is only offered for URLs with
+ * as "/" and opens evil.com. That is why "Open" is only offered for URLs with
  * no ambiguity at all, and the domain is always shown in ASCII (punycode), so
  * it cannot be imitated with letters from other alphabets.
  *

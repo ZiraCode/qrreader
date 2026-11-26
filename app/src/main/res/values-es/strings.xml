@@ -14,9 +14,8 @@
     <string name="permission_denied_hint">Si ya has denegado el permiso, actívalo en Ajustes → Aplicaciones → Lector QR → Permisos.</string>
 
     <!-- Result -->
-    <string name="result_title">Código leído</string>
     <string name="scan_now">Escanear ahora</string>
-    <string name="no_code_detected">No se ha detectado ningún código. Acércate o amplia con los dedos.</string>
+    <string name="capture_no_code">No se ha detectado ningún código. Acércate o amplia con los dedos.</string>
     <string name="copy">Copiar</string>
     <string name="open">Abrir</string>
     <string name="share">Compartir</string>
@@ -46,7 +45,7 @@
     <string name="clear_confirm_accept">Borrar</string>
     <string name="delete_entry">Borrar esta entrada</string>
     <string name="image_no_code">No se ha encontrado ningún código QR en la imagen</string>
-    <!-- Redesign (style C) -->
+    <!-- Code types and history labels -->
     <string name="type_link">Enlace</string>
     <string name="type_text">Texto</string>
     <string name="scan_short">Escanear</string>

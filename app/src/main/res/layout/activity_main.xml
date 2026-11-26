@@ -89,7 +89,7 @@
         android:importantForAccessibility="no"
         android:src="@drawable/scan_frame" />
 
-    <!-- Bottom controls (style C): hint, floating island with tools
+    <!-- Bottom controls: hint, floating island with tools
          and scan FAB. Placed respecting the system bars
          (the bottom margin is adjusted in code). -->
     <LinearLayout

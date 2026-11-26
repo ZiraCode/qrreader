@@ -54,7 +54,7 @@ class HistoryAdapter(
 
         b.text.text = entry.text
         val type = context.getString(if (isLink) R.string.type_link else R.string.type_text)
-        b.date.text = context.getString(
+        b.subtitle.text = context.getString(
             R.string.history_type_time, type, timeFormat.format(Date(entry.time))
         )
         b.icon.setImageResource(if (isLink) R.drawable.ic_link else R.drawable.ic_text)

@@ -10,6 +10,8 @@ import android.content.Context
  */
 object Settings {
 
+    // Persisted names: frozen once the app is on Play. Renaming them would
+    // reset users' preferences on update.
     private const val PREFS_NAME = "settings"
     private const val KEY_VIBRATE = "vibrate"
     private const val KEY_SOUND = "sound"

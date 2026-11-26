@@ -52,11 +52,6 @@
 
     <!-- Settings cards, with the corners of the history groups:
          20dp on the group edges, 4dp where two cards meet. -->
-    <style name="ShapeAppearance.QrReader.StandaloneCard" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">20dp</item>
-    </style>
-
     <style name="ShapeAppearance.QrReader.CardGroupFirst" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">20dp</item>

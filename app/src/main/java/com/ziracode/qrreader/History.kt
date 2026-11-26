@@ -15,8 +15,12 @@ data class HistoryEntry(val text: String, val time: Long)
  */
 object History {
 
+    // Persisted names: frozen once the app is on Play. Renaming them would
+    // wipe users' data on update (PREFS_NAME also appears in data_extraction_rules.xml).
     private const val PREFS_NAME = "history"
     private const val KEY = "entries"
+    private const val JSON_TEXT = "text"
+    private const val JSON_TIME = "time"
     private const val MAX_ENTRIES = 50
 
     fun load(context: Context): MutableList<HistoryEntry> {
@@ -27,7 +31,7 @@ object History {
             val list = ArrayList<HistoryEntry>(array.length())
             for (i in 0 until array.length()) {
                 val obj = array.getJSONObject(i)
-                list.add(HistoryEntry(obj.getString("text"), obj.getLong("time")))
+                list.add(HistoryEntry(obj.getString(JSON_TEXT), obj.getLong(JSON_TIME)))
             }
             list
         } catch (_: Exception) {
@@ -38,7 +42,7 @@ object History {
     fun save(context: Context, entries: List<HistoryEntry>) {
         val array = JSONArray()
         for (e in entries.take(MAX_ENTRIES)) {
-            array.put(JSONObject().put("text", e.text).put("time", e.time))
+            array.put(JSONObject().put(JSON_TEXT, e.text).put(JSON_TIME, e.time))
         }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()

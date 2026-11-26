@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- History (style C): big title, list grouped by day, and FAB to go back to scanning.
+<!-- History: big title, list grouped by day, and FAB to go back to scanning.
      The root uses fitsSystemWindows: the system reserves the space of the bars. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

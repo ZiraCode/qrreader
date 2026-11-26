@@ -1,2 +1,2 @@
-# Reglas de minimizado para la versión release (R8).
-# CameraX y ZXing no necesitan reglas especiales: ninguna clase se usa por reflexión.
+# Shrinking rules for the release build (R8).
+# CameraX and ZXing need no special rules: no class is used through reflection.

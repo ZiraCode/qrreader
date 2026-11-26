@@ -14,9 +14,8 @@
     <string name="permission_denied_hint">如果您之前拒绝过该权限，请在“设置 → 应用 → 二维码扫描器 → 权限”中开启。</string>
 
     <!-- Result -->
-    <string name="result_title">已读取的码</string>
     <string name="scan_now">立即扫描</string>
-    <string name="no_code_detected">未检测到二维码。请靠近，或用手指放大。</string>
+    <string name="capture_no_code">未检测到二维码。请靠近，或用手指放大。</string>
     <string name="copy">复制</string>
     <string name="open">打开</string>
     <string name="share">分享</string>
@@ -46,7 +45,7 @@
     <string name="clear_confirm_accept">删除</string>
     <string name="delete_entry">删除此条目</string>
     <string name="image_no_code">图片中未找到二维码</string>
-    <!-- Redesign (style C) -->
+    <!-- Code types and history labels -->
     <string name="type_link">链接</string>
     <string name="type_text">文本</string>
     <string name="scan_short">扫描</string>

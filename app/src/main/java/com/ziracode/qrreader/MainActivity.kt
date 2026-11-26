@@ -331,7 +331,7 @@ class MainActivity : AppCompatActivity() {
         if (text == currentResult) return
         currentResult = text
         History.add(this, text)
-        // Warnings can be disabled in Settings.
+        // Vibration and sound can be turned off in Settings.
         if (Settings.vibrationEnabled(this)) vibrate()
         if (Settings.soundEnabled(this)) beep()
         // The camera is stopped while the result is shown: it saves battery
@@ -437,7 +437,7 @@ class MainActivity : AppCompatActivity() {
                 if (text != null) {
                     processResult(text)
                 } else {
-                    Toast.makeText(this, R.string.no_code_detected, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, R.string.capture_no_code, Toast.LENGTH_SHORT).show()
                 }
             }
         }

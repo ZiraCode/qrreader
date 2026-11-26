@@ -14,9 +14,8 @@
     <string name="permission_denied_hint">Falls Sie die Berechtigung bereits abgelehnt haben, aktivieren Sie sie unter Einstellungen → Apps → QR-Leser → Berechtigungen.</string>
 
     <!-- Result -->
-    <string name="result_title">Code gelesen</string>
     <string name="scan_now">Jetzt scannen</string>
-    <string name="no_code_detected">Kein Code erkannt. Näher herangehen oder mit den Fingern vergrößern.</string>
+    <string name="capture_no_code">Kein Code erkannt. Näher herangehen oder mit den Fingern vergrößern.</string>
     <string name="copy">Kopieren</string>
     <string name="open">Öffnen</string>
     <string name="share">Teilen</string>
@@ -46,7 +45,7 @@
     <string name="clear_confirm_accept">Löschen</string>
     <string name="delete_entry">Diesen Eintrag löschen</string>
     <string name="image_no_code">Kein QR-Code im Bild gefunden</string>
-    <!-- Redesign (style C) -->
+    <!-- Code types and history labels -->
     <string name="type_link">Link</string>
     <string name="type_text">Text</string>
     <string name="scan_short">Scannen</string>

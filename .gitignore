@@ -1,4 +1,4 @@
-# Compilación
+# Build
 .gradle/
 build/
 app/build/
@@ -14,7 +14,7 @@ captures/
 local.properties
 .DS_Store
 
-# Claves de firma: nunca al repositorio
+# Signing keys: never in the repository
 *.jks
 *.keystore
 keystore.properties

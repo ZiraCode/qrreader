@@ -14,9 +14,8 @@
     <string name="permission_denied_hint">以前に権限を拒否した場合は、「設定 → アプリ → QRリーダー → 権限」で有効にしてください。</string>
 
     <!-- Result -->
-    <string name="result_title">読み取ったコード</string>
     <string name="scan_now">今すぐスキャン</string>
-    <string name="no_code_detected">コードが検出されませんでした。近づくか、指で拡大してください。</string>
+    <string name="capture_no_code">コードが検出されませんでした。近づくか、指で拡大してください。</string>
     <string name="copy">コピー</string>
     <string name="open">開く</string>
     <string name="share">共有</string>
@@ -46,7 +45,7 @@
     <string name="clear_confirm_accept">削除</string>
     <string name="delete_entry">この項目を削除</string>
     <string name="image_no_code">画像にQRコードが見つかりませんでした</string>
-    <!-- Redesign (style C) -->
+    <!-- Code types and history labels -->
     <string name="type_link">リンク</string>
     <string name="type_text">テキスト</string>
     <string name="scan_short">スキャン</string>
