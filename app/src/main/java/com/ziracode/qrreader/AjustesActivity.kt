@@ -1,4 +1,4 @@
-package com.ziracode.lector
+package com.ziracode.qrreader
 
 import android.content.Intent
 import android.net.Uri
@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.ziracode.lector.databinding.ActivityAjustesBinding
+import com.ziracode.qrreader.databinding.ActivityAjustesBinding
 
 /**
  * Ajustes de la app: vibración y sonido al detectar un código, política de

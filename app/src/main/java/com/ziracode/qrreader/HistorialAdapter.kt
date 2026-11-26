@@ -1,11 +1,11 @@
-package com.ziracode.lector
+package com.ziracode.qrreader
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.shape.ShapeAppearanceModel
-import com.ziracode.lector.databinding.ItemHistorialBinding
+import com.ziracode.qrreader.databinding.ItemHistorialBinding
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date

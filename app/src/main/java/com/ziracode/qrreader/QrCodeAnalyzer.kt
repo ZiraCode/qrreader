@@ -1,4 +1,4 @@
-package com.ziracode.lector
+package com.ziracode.qrreader
 
 import android.util.Log
 import androidx.camera.core.ImageAnalysis

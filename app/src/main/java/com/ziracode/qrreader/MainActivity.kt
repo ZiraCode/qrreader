@@ -1,4 +1,4 @@
-package com.ziracode.lector
+package com.ziracode.qrreader
 
 import android.Manifest
 import android.content.ClipData
@@ -44,7 +44,7 @@ import com.google.zxing.MultiFormatReader
 import com.google.zxing.NotFoundException
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
-import com.ziracode.lector.databinding.ActivityMainBinding
+import com.ziracode.qrreader.databinding.ActivityMainBinding
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 

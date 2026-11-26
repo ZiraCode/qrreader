@@ -1,11 +1,11 @@
-package com.ziracode.lector
+package com.ziracode.qrreader
 
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
-import com.ziracode.lector.databinding.ActivityHistorialBinding
+import com.ziracode.qrreader.databinding.ActivityHistorialBinding
 
 /**
  * Lista de los últimos códigos leídos (guardados solo en este móvil).

@@ -1,4 +1,4 @@
-package com.ziracode.lector
+package com.ziracode.qrreader
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

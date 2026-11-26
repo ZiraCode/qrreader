@@ -20,7 +20,7 @@ fun datoFirma(entorno: String, propiedad: String): String? =
         ?: propiedadesFirma.getProperty(propiedad)?.takeIf { it.isNotBlank() }
 
 android {
-    namespace = "com.ziracode.lector"
+    namespace = "com.ziracode.qrreader"
     compileSdk = 36
 
     // Datos de la firma; si falta alguno, el release se compila sin firmar
@@ -42,7 +42,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ziracode.lector"
+        applicationId = "com.ziracode.qrreader"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
