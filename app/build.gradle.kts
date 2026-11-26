@@ -1,11 +1,45 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
+// Firma del release: los secretos nunca tocan el repositorio.
+// Se leen de variables de entorno (LECTOR_STORE_FILE, LECTOR_STORE_PASSWORD,
+// LECTOR_KEY_ALIAS, LECTOR_KEY_PASSWORD) y, si faltan, del archivo
+// keystore.properties de la raíz del proyecto (ya está en .gitignore).
+val propiedadesFirma = Properties()
+val archivoFirma = rootProject.file("keystore.properties")
+if (archivoFirma.exists()) {
+    archivoFirma.inputStream().use { propiedadesFirma.load(it) }
+}
+
+fun datoFirma(entorno: String, propiedad: String): String? =
+    System.getenv(entorno)?.takeIf { it.isNotBlank() }
+        ?: propiedadesFirma.getProperty(propiedad)?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "com.ziracode.lector"
     compileSdk = 36
+
+    // Datos de la firma; si falta alguno, el release se compila sin firmar
+    // (igual que hasta ahora), asi que el proyecto nunca se rompe por esto.
+    val ficheroAlmacen = datoFirma("LECTOR_STORE_FILE", "storeFile")?.let { rootProject.file(it) }
+    val claveAlmacen = datoFirma("LECTOR_STORE_PASSWORD", "storePassword")
+    val aliasFirma = datoFirma("LECTOR_KEY_ALIAS", "keyAlias")
+    val claveFirma = datoFirma("LECTOR_KEY_PASSWORD", "keyPassword")
+
+    if (ficheroAlmacen != null && claveAlmacen != null && aliasFirma != null && claveFirma != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = ficheroAlmacen
+                storePassword = claveAlmacen
+                keyAlias = aliasFirma
+                keyPassword = claveFirma
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.ziracode.lector"
@@ -23,6 +57,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
