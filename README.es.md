@@ -143,11 +143,11 @@ Lector QR lo ha construido un pequeño equipo de humano e IA:
 
 | Rol | Quién |
 |---|---|
-| Líder de proyecto | [Ziracode](https://ziracode.github.io) |
+| Líder de proyecto | [ZiraCode](https://ziracode.github.io) |
 | Programador senior | **GLM-5.3** desde OpenCode |
 | Programador junior | **Claude Opus**, diseño y revisión |
 
-Ziracode y GLM-5.3 planificaron el proyecto juntos, y el **100 % del código lo
+ZiraCode y GLM-5.3 planificaron el proyecto juntos, y el **100 % del código lo
 escribió GLM-5.3**. Claude Opus participó como programador junior, aportando
 tareas de diseño y de revisión del código.
 
@@ -159,5 +159,5 @@ Las dependencias principales, CameraX y ZXing, son Apache-2.0.
 ---
 
 <div align="center">
-<sub>Hecho por <a href="https://ziracode.github.io">Ziracode</a></sub>
+<sub>Hecho por <a href="https://ziracode.github.io">ZiraCode</a></sub>
 </div>

@@ -3,8 +3,8 @@
 
     <!-- Scanning -->
     <string name="hint_aim">QRコードに向けてください</string>
-    <string name="torch_on">ライトをつける</string>
-    <string name="torch_off">ライトを消す</string>
+    <string name="torch_on">ライトをオンにする</string>
+    <string name="torch_off">ライトをオフにする</string>
 
     <!-- Camera permission -->
     <string name="permission_title">カメラの権限</string>
@@ -53,8 +53,8 @@
     <string name="yesterday">昨日</string>
     <string name="history_type_time">%1$s · %2$s</string>
     <plurals name="history_count">
-        <item quantity="one">この端末に %1$d 件のコードを保存</item>
-        <item quantity="other">この端末に %1$d 件のコードを保存</item>
+        <item quantity="one">この端末に %1$d 件のコードを保存済み</item>
+        <item quantity="other">この端末に %1$d 件のコードを保存済み</item>
     </plurals>
     <!-- Settings -->
     <string name="settings">設定</string>
@@ -62,6 +62,6 @@
     <string name="sound">サウンド</string>
     <string name="privacy_policy">プライバシーポリシー</string>
     <string name="about">このアプリについて</string>
-    <string name="about_text">QRリーダーはZiracodeが開発した、無料で広告のないアプリです。インターネットなしで動作します。スキャンした内容はすべて端末上で処理され、外部に送信されることはありません。</string>
+    <string name="about_text">QRリーダーは無料で広告のないアプリです。インターネットなしで動作します。スキャンした内容はすべて端末上で処理され、外部に送信されることはありません。\n\n作者：ZiraCode\nウェブサイト：https://ziracode.github.io</string>
     <string name="version">バージョン %1$s</string>
 </resources>

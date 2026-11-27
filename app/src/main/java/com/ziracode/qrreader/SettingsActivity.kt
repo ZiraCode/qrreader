@@ -3,9 +3,13 @@ package com.ziracode.qrreader
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.method.LinkMovementMethod
+import android.text.util.Linkify
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.ziracode.qrreader.databinding.ActivitySettingsBinding
 
 /**
@@ -69,11 +73,20 @@ class SettingsActivity : AppCompatActivity() {
         }
         val message = getString(R.string.about_text) +
             (version?.let { "\n\n" + getString(R.string.version, it) } ?: "")
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.app_name)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok, null)
             .show()
+
+        // The text credits the author and links the website: make that link
+        // tappable. As with the privacy policy card, opening it needs no
+        // INTERNET permission: the browser resolves the VIEW intent.
+        dialog.findViewById<TextView>(android.R.id.message)?.apply {
+            Linkify.addLinks(this, Linkify.WEB_URLS)
+            movementMethod = LinkMovementMethod.getInstance()
+            setLinkTextColor(ContextCompat.getColor(context, R.color.md_primary))
+        }
     }
 
     companion object {

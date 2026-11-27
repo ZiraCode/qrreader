@@ -63,6 +63,6 @@
     <string name="sound">Sound</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="about">About</string>
-    <string name="about_text">QR Reader is a free, ad-free app developed by Ziracode. It works without the Internet: everything you scan is processed on your phone and never leaves it.</string>
+    <string name="about_text">QR Reader is a free, ad-free app. It works without the Internet: everything you scan is processed on your phone and never leaves it.\n\nAuthor: ZiraCode\nWebsite: https://ziracode.github.io</string>
     <string name="version">Version %1$s</string>
 </resources>

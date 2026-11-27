@@ -141,11 +141,11 @@ QR Reader was built by a small human–AI team:
 
 | Role | Who |
 |---|---|
-| Project lead | [Ziracode](https://ziracode.github.io) |
+| Project lead | [ZiraCode](https://ziracode.github.io) |
 | Senior developer | **GLM-5.3** via OpenCode |
 | Junior developer | **Claude Opus**, design and review |
 
-Ziracode and GLM-5.3 planned the project together, and **100% of the code was
+ZiraCode and GLM-5.3 planned the project together, and **100% of the code was
 written by GLM-5.3**. Claude Opus took part as a junior developer, contributing
 design work and reviewing the code along the way.
 
@@ -157,5 +157,5 @@ The main dependencies, CameraX and ZXing, are licensed under Apache-2.0.
 ---
 
 <div align="center">
-<sub>Made by <a href="https://ziracode.github.io">Ziracode</a></sub>
+<sub>Made by <a href="https://ziracode.github.io">ZiraCode</a></sub>
 </div>

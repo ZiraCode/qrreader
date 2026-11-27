@@ -15,7 +15,7 @@
 
     <!-- Result -->
     <string name="scan_now">Scansiona ora</string>
-    <string name="capture_no_code">Nessun codice rilevato. Avvicinati o ingrandisci con le dita.</string>
+    <string name="capture_no_code">Nessun codice rilevato. Avvicinati o zooma con le dita.</string>
     <string name="copy">Copia</string>
     <string name="open">Apri</string>
     <string name="share">Condividi</string>
@@ -61,7 +61,7 @@
     <string name="vibration">Vibrazione</string>
     <string name="sound">Suono</string>
     <string name="privacy_policy">Informativa sulla privacy</string>
-    <string name="about">Info</string>
-    <string name="about_text">Lettore QR è un\'applicazione gratuita e senza pubblicità sviluppata da Ziracode. Funziona senza Internet: tutto ciò che scansioni viene elaborato sul tuo telefono e non lo lascia mai.</string>
+    <string name="about">Informazioni</string>
+    <string name="about_text">Lettore QR è un\'applicazione gratuita e senza pubblicità. Funziona senza Internet: tutto ciò che scansioni viene elaborato sul tuo telefono e non lo lascia mai.\n\nAutore: ZiraCode\nSito web: https://ziracode.github.io</string>
     <string name="version">Versione %1$s</string>
 </resources>
