@@ -537,7 +537,7 @@ class MainActivity : AppCompatActivity() {
         try {
             // BROWSABLE: only apps prepared to open web links.
             startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                Intent(Intent.ACTION_VIEW, Uri.parse(LinkSafety.trimEnds(url)))
                     .addCategory(Intent.CATEGORY_BROWSABLE)
             )
         } catch (_: Exception) {

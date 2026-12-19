@@ -48,6 +48,33 @@ class QrDecodeTest {
         }
     }
 
+    /** QR at one pixel per module, as saved from a web page or an email signature. */
+    private fun renderTiny(): LuminanceSource {
+        val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0)
+        val width = matrix.width
+        val height = matrix.height
+        val pixels = IntArray(width * height) { i ->
+            if (matrix.get(i % width, i / width)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
+        }
+        return RGBLuminanceSource(width, height, pixels)
+    }
+
+    @Test
+    fun tinyCodeNeedsUpscaling() {
+        val tiny = renderTiny()
+        for (global in listOf(false, true)) {
+            assertNull(runCatching { decodeWith(tiny, global) }.getOrNull())
+        }
+        assertEquals(text, decodeStill(tiny))
+    }
+
+    @Test
+    fun largeImagesNotUpscaled() {
+        val large = RGBLuminanceSource(1500, 800, IntArray(1500 * 800))
+        assertNull(upscaled(large))
+        assertEquals(4 * 300, upscaled(render(inverted = false))?.width)
+    }
+
     @Test
     fun noCode() {
         val blank = RGBLuminanceSource(size, size, IntArray(size * size) { 0xFF808080.toInt() })

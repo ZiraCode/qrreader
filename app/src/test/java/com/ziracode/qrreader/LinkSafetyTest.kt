@@ -35,7 +35,19 @@ class LinkSafetyTest {
         assertNull(LinkSafety.safeDomain("https://exa\u200Bmple.com"))
         assertNull(LinkSafety.safeDomain("https://example.com/a b"))
         assertNull(LinkSafety.safeDomain("https://example.com\n/"))
-        assertNull(LinkSafety.safeDomain(" https://example.com"))
+        assertNull(LinkSafety.safeDomain("https://example.com\nhttps://evil.com"))
+        assertNull(LinkSafety.safeDomain("https://example.com/\u200B"))
+    }
+
+    @Test
+    fun whitespaceAtTheEndsIgnored() {
+        // Many generators add a final line break; it does not change the link.
+        assertEquals("example.com", LinkSafety.safeDomain("https://example.com/menu\n"))
+        assertEquals("example.com", LinkSafety.safeDomain("https://example.com/menu\r\n"))
+        assertEquals("example.com", LinkSafety.safeDomain(" https://example.com "))
+        assertEquals("example.com", LinkSafety.safeDomain("\uFEFFhttps://example.com"))
+        assertTrue(LinkSafety.isLink("\nhttps://example.com"))
+        assertEquals("https://example.com/menu", LinkSafety.trimEnds("  https://example.com/menu\n"))
     }
 
     @Test

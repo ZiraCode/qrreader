@@ -37,11 +37,52 @@ private const val TAG = "QrCodeAnalyzer"
 internal fun binarizer(source: LuminanceSource, global: Boolean): Binarizer =
     if (global) GlobalHistogramBinarizer(source) else HybridBinarizer(source)
 
+/** Still images whose longest side is at most this are enlarged on a second attempt. */
+private const val SMALL_IMAGE_SIDE = 1024
+
+/** Longest side allowed for the enlarged image: bounds memory and time. */
+private const val UPSCALED_MAX_SIDE = 2048
+
+private const val MAX_UPSCALE = 4
+
 /**
  * Looks for a QR code in a still image (manual capture or gallery), trying
- * both binarizers. Returns null if there is none.
+ * both binarizers and, if the image is small, an enlarged copy too. Returns
+ * null if there is none.
  */
-internal fun decodeStill(source: LuminanceSource): String? {
+internal fun decodeStill(source: LuminanceSource): String? =
+    decodeWithBothBinarizers(source)
+        ?: upscaled(source)?.let { decodeWithBothBinarizers(it) }
+
+/**
+ * Enlarges a small image by repeating each pixel (nearest neighbour, which
+ * keeps the module edges sharp), or returns null if it is not small. ZXing
+ * needs about two pixels per module: a QR saved from a web page or an email
+ * signature at one pixel per module is not found without this.
+ */
+internal fun upscaled(source: LuminanceSource): LuminanceSource? {
+    val width = source.width
+    val height = source.height
+    val longest = maxOf(width, height)
+    if (longest <= 0 || longest > SMALL_IMAGE_SIDE) return null
+    val factor = minOf(MAX_UPSCALE, UPSCALED_MAX_SIDE / longest)
+    if (factor < 2) return null
+
+    val pixels = source.matrix
+    val newWidth = width * factor
+    val newHeight = height * factor
+    val out = ByteArray(newWidth * newHeight)
+    for (y in 0 until newHeight) {
+        val sourceRow = (y / factor) * width
+        val outRow = y * newWidth
+        for (x in 0 until newWidth) {
+            out[outRow + x] = pixels[sourceRow + x / factor]
+        }
+    }
+    return PlanarYUVLuminanceSource(out, newWidth, newHeight, 0, 0, newWidth, newHeight, false)
+}
+
+private fun decodeWithBothBinarizers(source: LuminanceSource): String? {
     val reader = MultiFormatReader().apply { setHints(DECODE_HINTS) }
     for (global in booleanArrayOf(false, true)) {
         try {

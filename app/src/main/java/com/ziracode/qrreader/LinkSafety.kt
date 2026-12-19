@@ -26,18 +26,31 @@ object LinkSafety {
         '\u2066', '\u2067', '\u2068', '\u2069'
     )
 
+    /**
+     * The link as it is opened: without whitespace at the ends (many QR
+     * generators add a final line break) nor a leading byte order mark (left
+     * by some generators that encode in UTF-8). Neither changes where the link
+     * leads; whitespace and invisible characters inside it are still rejected
+     * by [safeDomain].
+     */
+    fun trimEnds(text: String): String = text.trim().removePrefix("\uFEFF").trim()
+
     /** Does it look like a web link? Only decides the displayed type (link or text). */
-    fun isLink(text: String): Boolean =
-        text.startsWith("http://", ignoreCase = true) ||
-            text.startsWith("https://", ignoreCase = true)
+    fun isLink(text: String): Boolean {
+        val link = trimEnds(text)
+        return link.startsWith("http://", ignoreCase = true) ||
+            link.startsWith("https://", ignoreCase = true)
+    }
 
     /**
      * Returns the domain in ASCII (punycode, lowercase) if the link is safe to
      * open, or null if it is not http(s) or something makes it ambiguous:
      * backslashes, whitespace, invisible or control characters, user@ in the
-     * address, "%" in the domain or a malformed URL.
+     * address, "%" in the domain or a malformed URL. Whitespace at the ends is
+     * ignored (see [trimEnds]); the link to open is `trimEnds(text)`.
      */
-    fun safeDomain(text: String): String? {
+    fun safeDomain(rawText: String): String? {
+        val text = trimEnds(rawText)
         if (!isLink(text)) return null
         if (text.any { it == '\\' || it.isWhitespace() || Character.isISOControl(it) || it in INVISIBLE_CHARACTERS }) {
             return null
