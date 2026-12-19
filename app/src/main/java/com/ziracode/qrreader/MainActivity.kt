@@ -39,11 +39,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import com.google.zxing.BinaryBitmap
-import com.google.zxing.MultiFormatReader
-import com.google.zxing.NotFoundException
 import com.google.zxing.RGBLuminanceSource
-import com.google.zxing.common.HybridBinarizer
 import com.ziracode.qrreader.databinding.ActivityMainBinding
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -509,14 +505,7 @@ class MainActivity : AppCompatActivity() {
         bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
         bitmap.recycle()
 
-        val reader = MultiFormatReader().apply { setHints(DECODE_HINTS) }
-        return try {
-            reader.decodeWithState(
-                BinaryBitmap(HybridBinarizer(RGBLuminanceSource(width, height, pixels)))
-            ).text
-        } catch (_: NotFoundException) {
-            null
-        }
+        return decodeStill(RGBLuminanceSource(width, height, pixels))
     }
 
     // ----- Actions on the result -----

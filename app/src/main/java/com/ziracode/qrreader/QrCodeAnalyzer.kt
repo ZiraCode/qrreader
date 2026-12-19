@@ -4,24 +4,56 @@ import android.util.Log
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import com.google.zxing.BarcodeFormat
+import com.google.zxing.Binarizer
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
 import com.google.zxing.LuminanceSource
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.NotFoundException
 import com.google.zxing.PlanarYUVLuminanceSource
+import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.common.HybridBinarizer
 
 /**
  * Decode hints shared between the camera and the gallery: QR codes only,
- * with extra effort for difficult codes.
+ * with extra effort for difficult codes, and also inverted codes (light
+ * modules on a dark background, common on printed menus and dark designs).
+ * ZXing only retries with the inverted image when the normal pass fails.
  */
 internal val DECODE_HINTS: Map<DecodeHintType, Any> = mapOf(
     DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
-    DecodeHintType.TRY_HARDER to true
+    DecodeHintType.TRY_HARDER to true,
+    DecodeHintType.ALSO_INVERTED to true
 )
 
 private const val TAG = "QrCodeAnalyzer"
+
+/**
+ * Turns the grayscale image into black and white. HybridBinarizer (local
+ * thresholds) handles uneven lighting; GlobalHistogramBinarizer (a single
+ * threshold) handles grainy or textured backgrounds where the local one
+ * breaks the modules apart, such as codes printed on dark paper.
+ */
+internal fun binarizer(source: LuminanceSource, global: Boolean): Binarizer =
+    if (global) GlobalHistogramBinarizer(source) else HybridBinarizer(source)
+
+/**
+ * Looks for a QR code in a still image (manual capture or gallery), trying
+ * both binarizers. Returns null if there is none.
+ */
+internal fun decodeStill(source: LuminanceSource): String? {
+    val reader = MultiFormatReader().apply { setHints(DECODE_HINTS) }
+    for (global in booleanArrayOf(false, true)) {
+        try {
+            return reader.decodeWithState(BinaryBitmap(binarizer(source, global))).text
+        } catch (_: NotFoundException) {
+            // Try the next binarizer.
+        } finally {
+            reader.reset()
+        }
+    }
+    return null
+}
 
 /**
  * Analyzes camera frames and decodes QR codes with ZXing.
@@ -49,10 +81,19 @@ class QrCodeAnalyzer(
 
     private var cropLogged = false
 
+    /**
+     * Binarizer used on the next frame. It alternates frame by frame instead
+     * of trying both on each one, so a frame without a code costs the same as
+     * before on modest phones (at most two passes: normal and inverted).
+     */
+    private var useGlobalBinarizer = false
+
     override fun analyze(image: ImageProxy) {
+        val global = useGlobalBinarizer
+        useGlobalBinarizer = !useGlobalBinarizer
         try {
             val source = luminanceSource(image) ?: return
-            val result = reader.decodeWithState(BinaryBitmap(HybridBinarizer(source)))
+            val result = reader.decodeWithState(BinaryBitmap(binarizer(source, global)))
             onCodeRead(result.text)
         } catch (_: NotFoundException) {
             // Frame with no code: the usual case, keep trying.
