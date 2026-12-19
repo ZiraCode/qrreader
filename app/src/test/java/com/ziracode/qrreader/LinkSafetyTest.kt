@@ -40,6 +40,25 @@ class LinkSafetyTest {
     }
 
     @Test
+    fun linksWithoutSchemeOpenWithHttps() {
+        assertEquals("https://www.example.com", LinkSafety.linkUrl("www.example.com"))
+        assertEquals("https://example.com/menu", LinkSafety.linkUrl("example.com/menu\n"))
+        assertEquals("www.example.com", LinkSafety.safeDomain("www.example.com"))
+        assertEquals("xn--espaa-rta.es", LinkSafety.safeDomain("españa.es"))
+        assertEquals("http://example.com", LinkSafety.linkUrl("http://example.com"))
+        // Not addresses: emails, other schemes, sentences, numbers.
+        assertNull(LinkSafety.linkUrl("ana@example.com"))
+        assertNull(LinkSafety.linkUrl("mailto:ana@example.com"))
+        assertNull(LinkSafety.linkUrl("geo:40.4,-3.7"))
+        assertNull(LinkSafety.linkUrl("see www.example.com"))
+        assertNull(LinkSafety.linkUrl("3.14"))
+        assertNull(LinkSafety.linkUrl("example"))
+        // Without a scheme the same safety rules apply.
+        assertNull(LinkSafety.safeDomain("www.example.com/\u202Efdp.exe"))
+        assertNull(LinkSafety.safeDomain("www.example.com\\@evil.com"))
+    }
+
+    @Test
     fun whitespaceAtTheEndsIgnored() {
         // Many generators add a final line break; it does not change the link.
         assertEquals("example.com", LinkSafety.safeDomain("https://example.com/menu\n"))

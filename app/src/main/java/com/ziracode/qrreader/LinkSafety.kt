@@ -35,23 +35,43 @@ object LinkSafety {
      */
     fun trimEnds(text: String): String = text.trim().removePrefix("\uFEFF").trim()
 
-    /** Does it look like a web link? Only decides the displayed type (link or text). */
-    fun isLink(text: String): Boolean {
+    /**
+     * A web address written without "http(s)://", such as `www.example.com`
+     * or `example.com/menu`: dot-separated labels ending in an alphabetic
+     * top-level domain, an optional port and an optional path, with no
+     * whitespace. The same rule the ZXing reference app uses.
+     */
+    private val URL_WITHOUT_SCHEME =
+        Regex("""^([\p{L}\p{N}-]+\.)+\p{L}{2,63}(:\d{1,5})?([/?#]\S*)?$""")
+
+    /**
+     * The web link the text stands for, or null if it is not one. Addresses
+     * without a scheme get "https://": every site worth opening serves it,
+     * and the few that only have http usually redirect.
+     */
+    fun linkUrl(text: String): String? {
         val link = trimEnds(text)
-        return link.startsWith("http://", ignoreCase = true) ||
-            link.startsWith("https://", ignoreCase = true)
+        return when {
+            link.startsWith("http://", ignoreCase = true) ||
+                link.startsWith("https://", ignoreCase = true) -> link
+            URL_WITHOUT_SCHEME.matches(link) -> "https://$link"
+            else -> null
+        }
     }
+
+    /** Does it look like a web link? Only decides the displayed type (link or text). */
+    fun isLink(text: String): Boolean = linkUrl(text) != null
 
     /**
      * Returns the domain in ASCII (punycode, lowercase) if the link is safe to
-     * open, or null if it is not http(s) or something makes it ambiguous:
+     * open, or null if it is not a web link or something makes it ambiguous:
      * backslashes, whitespace, invisible or control characters, user@ in the
-     * address, "%" in the domain or a malformed URL. Whitespace at the ends is
-     * ignored (see [trimEnds]); the link to open is `trimEnds(text)`.
+     * address, "%" in the domain or a malformed URL. The link checked, and the
+     * one to open, is [linkUrl]: whitespace at the ends ignored and
+     * "https://" added if it had no scheme.
      */
     fun safeDomain(rawText: String): String? {
-        val text = trimEnds(rawText)
-        if (!isLink(text)) return null
+        val text = linkUrl(rawText) ?: return null
         if (text.any { it == '\\' || it.isWhitespace() || Character.isISOControl(it) || it in INVISIBLE_CHARACTERS }) {
             return null
         }

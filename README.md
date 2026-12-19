@@ -44,7 +44,11 @@ read a few characters from a picture. QR Reader does the job and nothing else:
 - Opens the camera and reads QR codes, processed entirely on the device
 - Shows the result in large, easy-to-read text
 - **Copy**, **open link** (with a safety warning) and **share**
-- Pinch to zoom and a flashlight button for dark places
+- Understands Wi-Fi networks, contacts, phone numbers, emails, text messages
+  and locations, and offers the right action: save the network, add the
+  contact, call, write or open the map — always in the system app, where you
+  confirm. Links without `https://` (such as `www.example.com`) work too
+- Pinch to zoom, tap to focus and a flashlight button for dark places
 - Vibrates and beeps on detection (both can be turned off in Settings)
 - Keeps a local **history** of the last 50 scans, grouped by day
 - Settings: vibration, sound, privacy policy and "about"
@@ -109,7 +113,7 @@ Install it on a connected phone with:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Run the unit tests (link safety logic) with `./gradlew test`.
+Run the unit tests (link safety, decoding and content types) with `./gradlew test`.
 
 <details>
 <summary>Signed release build</summary>

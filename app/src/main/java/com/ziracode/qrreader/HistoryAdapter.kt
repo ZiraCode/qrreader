@@ -42,7 +42,7 @@ class HistoryAdapter(
         val b = holder.binding
         val context = b.root.context
         val entry = entries[position]
-        val isLink = LinkSafety.isLink(entry.text)
+        val content = QrContent.parse(entry.text)
 
         // Day header: only on the first entry of each day.
         val day = dayKey(entry.time)
@@ -52,12 +52,15 @@ class HistoryAdapter(
         b.header.isVisible = firstOfDay
         if (firstOfDay) b.header.text = dayName(context, entry.time)
 
-        b.text.text = entry.text
-        val type = context.getString(if (isLink) R.string.type_link else R.string.type_text)
+        // The most recognizable field (network name, contact...), never the
+        // raw format: a Wi-Fi password is not shown in the list.
+        b.text.text = content.summary
         b.subtitle.text = context.getString(
-            R.string.history_type_time, type, timeFormat.format(Date(entry.time))
+            R.string.history_type_time,
+            context.getString(content.titleRes),
+            timeFormat.format(Date(entry.time))
         )
-        b.icon.setImageResource(if (isLink) R.drawable.ic_link else R.drawable.ic_text)
+        b.icon.setImageResource(content.iconRes)
 
         // Corners: 20dp on the group edges, 4dp between entries of the same day.
         val density = context.resources.displayMetrics.density

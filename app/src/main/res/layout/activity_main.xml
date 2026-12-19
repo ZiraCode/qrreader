@@ -11,6 +11,16 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no" />
 
+    <!-- Ring where the user taps to focus (positioned in code; decorative) -->
+    <ImageView
+        android:id="@+id/focusRing"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_gravity="top|start"
+        android:importantForAccessibility="no"
+        android:src="@drawable/focus_ring"
+        android:visibility="gone" />
+
     <!-- Panel explaining the camera permission (visible only while the permission is missing) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/permissionPanel"

@@ -64,4 +64,30 @@
     <string name="about">このアプリについて</string>
     <string name="about_text">QRリーダーは無料で広告のないアプリです。インターネットなしで動作します。スキャンした内容はすべて端末上で処理され、外部に送信されることはありません。\n\n作者：ZiraCode\nウェブサイト：https://ziracode.github.io</string>
     <string name="version">バージョン %1$s</string>
+    <!-- Content types -->
+    <string name="type_wifi">Wi-Fi ネットワーク</string>
+    <string name="type_contact">連絡先</string>
+    <string name="type_phone">電話番号</string>
+    <string name="type_email">メール</string>
+    <string name="type_sms">SMS</string>
+    <string name="type_location">位置情報</string>
+    <!-- Actions on the result -->
+    <string name="action_connect">接続</string>
+    <string name="action_add_contact">連絡先に追加</string>
+    <string name="action_call">電話をかける</string>
+    <string name="action_write_email">メールを作成</string>
+    <string name="action_write_sms">メッセージを作成</string>
+    <string name="action_open_map">地図で開く</string>
+    <string name="copy_password">パスワードをコピー</string>
+    <string name="password_copied">パスワードをコピーしました</string>
+    <!-- Result details -->
+    <string name="wifi_password">パスワード：%1$s</string>
+    <string name="wifi_open_network">オープンネットワーク（パスワードなし）</string>
+    <string name="wifi_hidden_network">非公開ネットワーク</string>
+    <string name="email_subject">件名：%1$s</string>
+    <string name="phone_service_code">サービスコードのため、ここから発信できません</string>
+    <!-- Wi-Fi -->
+    <string name="wifi_saved">Wi-Fi ネットワークを保存しました</string>
+    <string name="wifi_paste_password">パスワードをコピーしました。Wi-Fi 設定で「%1$s」を選んで貼り付けてください。</string>
+    <string name="wifi_choose_network">Wi-Fi 設定で「%1$s」を選んでください。</string>
 </resources>

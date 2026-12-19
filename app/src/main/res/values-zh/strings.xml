@@ -64,4 +64,30 @@
     <string name="about">关于</string>
     <string name="about_text">二维码扫描器是一款免费且无广告的应用。无需联网即可使用：扫描的所有内容都在手机上处理，绝不会离开您的设备。\n\n作者：ZiraCode\n网站：https://ziracode.github.io</string>
     <string name="version">版本 %1$s</string>
+    <!-- Content types -->
+    <string name="type_wifi">Wi-Fi 网络</string>
+    <string name="type_contact">联系人</string>
+    <string name="type_phone">电话号码</string>
+    <string name="type_email">电子邮件</string>
+    <string name="type_sms">短信</string>
+    <string name="type_location">位置</string>
+    <!-- Actions on the result -->
+    <string name="action_connect">连接</string>
+    <string name="action_add_contact">添加联系人</string>
+    <string name="action_call">拨打电话</string>
+    <string name="action_write_email">写邮件</string>
+    <string name="action_write_sms">写短信</string>
+    <string name="action_open_map">在地图中打开</string>
+    <string name="copy_password">复制密码</string>
+    <string name="password_copied">已复制密码</string>
+    <!-- Result details -->
+    <string name="wifi_password">密码：%1$s</string>
+    <string name="wifi_open_network">开放网络，无需密码</string>
+    <string name="wifi_hidden_network">隐藏网络</string>
+    <string name="email_subject">主题：%1$s</string>
+    <string name="phone_service_code">服务代码：无法从这里拨打</string>
+    <!-- Wi-Fi -->
+    <string name="wifi_saved">已保存 Wi-Fi 网络</string>
+    <string name="wifi_paste_password">已复制密码。请在 Wi-Fi 设置中选择“%1$s”并粘贴密码。</string>
+    <string name="wifi_choose_network">请在 Wi-Fi 设置中选择“%1$s”。</string>
 </resources>

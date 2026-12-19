@@ -64,4 +64,30 @@
     <string name="about">Über</string>
     <string name="about_text">QR-Leser ist eine kostenlose App ohne Werbung. Sie funktioniert ohne Internet: Alles, was du scannst, wird auf deinem Telefon verarbeitet und verlässt es nie.\n\nAutor: ZiraCode\nWeb: https://ziracode.github.io</string>
     <string name="version">Version %1$s</string>
+    <!-- Content types -->
+    <string name="type_wifi">WLAN-Netzwerk</string>
+    <string name="type_contact">Kontakt</string>
+    <string name="type_phone">Telefonnummer</string>
+    <string name="type_email">E-Mail</string>
+    <string name="type_sms">SMS</string>
+    <string name="type_location">Standort</string>
+    <!-- Actions on the result -->
+    <string name="action_connect">Verbinden</string>
+    <string name="action_add_contact">Kontakt hinzufügen</string>
+    <string name="action_call">Anrufen</string>
+    <string name="action_write_email">E-Mail schreiben</string>
+    <string name="action_write_sms">Nachricht schreiben</string>
+    <string name="action_open_map">Karte öffnen</string>
+    <string name="copy_password">Passwort kopieren</string>
+    <string name="password_copied">Passwort kopiert</string>
+    <!-- Result details -->
+    <string name="wifi_password">Passwort: %1$s</string>
+    <string name="wifi_open_network">Offenes Netzwerk, ohne Passwort</string>
+    <string name="wifi_hidden_network">Verborgenes Netzwerk</string>
+    <string name="email_subject">Betreff: %1$s</string>
+    <string name="phone_service_code">Servicecode: kann hier nicht gewählt werden</string>
+    <!-- Wi-Fi -->
+    <string name="wifi_saved">WLAN-Netzwerk gespeichert</string>
+    <string name="wifi_paste_password">Passwort kopiert. Wähle „%1$s“ in den WLAN-Einstellungen und füge es ein.</string>
+    <string name="wifi_choose_network">Wähle „%1$s“ in den WLAN-Einstellungen.</string>
 </resources>

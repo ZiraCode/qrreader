@@ -45,7 +45,11 @@ trabajo y nada más:
 - Abre la cámara y lee códigos QR; todo se procesa en el móvil
 - Muestra el resultado en letra grande
 - **Copiar**, **abrir enlace** (con aviso de seguridad) y **compartir**
-- Zoom con pellizco y botón de linterna para sitios oscuros
+- Entiende redes wifi, contactos, teléfonos, correos, SMS y ubicaciones, y
+  ofrece la acción adecuada: guardar la red, añadir el contacto, llamar,
+  escribir o abrir el mapa, siempre en la app del sistema, donde confirmas.
+  También funcionan los enlaces sin `https://` (como `www.ejemplo.com`)
+- Zoom con pellizco, tocar para enfocar y botón de linterna para sitios oscuros
 - Vibra y suena al detectar el código (se puede desactivar en Ajustes)
 - Guarda un **historial** local de las últimas 50 lecturas, agrupado por día
 - Ajustes: vibración, sonido, política de privacidad y "acerca de"
@@ -111,7 +115,7 @@ Para instalarlo en un móvil conectado:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Los tests unitarios (lógica de seguridad de enlaces) se lanzan con `./gradlew test`.
+Los tests unitarios (seguridad de enlaces, decodificación y tipos de contenido) se lanzan con `./gradlew test`.
 
 <details>
 <summary>Compilación firmada para publicar</summary>

@@ -65,4 +65,30 @@
     <string name="about">About</string>
     <string name="about_text">QR Reader is a free, ad-free app. It works without the Internet: everything you scan is processed on your phone and never leaves it.\n\nAuthor: ZiraCode\nWebsite: https://ziracode.github.io</string>
     <string name="version">Version %1$s</string>
+    <!-- Content types -->
+    <string name="type_wifi">Wi-Fi network</string>
+    <string name="type_contact">Contact</string>
+    <string name="type_phone">Phone number</string>
+    <string name="type_email">Email</string>
+    <string name="type_sms">Text message</string>
+    <string name="type_location">Location</string>
+    <!-- Actions on the result -->
+    <string name="action_connect">Connect</string>
+    <string name="action_add_contact">Add contact</string>
+    <string name="action_call">Call</string>
+    <string name="action_write_email">Write email</string>
+    <string name="action_write_sms">Write message</string>
+    <string name="action_open_map">Open map</string>
+    <string name="copy_password">Copy password</string>
+    <string name="password_copied">Password copied</string>
+    <!-- Result details -->
+    <string name="wifi_password">Password: %1$s</string>
+    <string name="wifi_open_network">Open network, no password</string>
+    <string name="wifi_hidden_network">Hidden network</string>
+    <string name="email_subject">Subject: %1$s</string>
+    <string name="phone_service_code">Service code: it can\'t be dialed from here</string>
+    <!-- Wi-Fi -->
+    <string name="wifi_saved">Wi-Fi network saved</string>
+    <string name="wifi_paste_password">Password copied. Choose “%1$s” in the Wi-Fi settings and paste it.</string>
+    <string name="wifi_choose_network">Choose “%1$s” in the Wi-Fi settings.</string>
 </resources>

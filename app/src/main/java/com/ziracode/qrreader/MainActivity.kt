@@ -1,8 +1,10 @@
 package com.ziracode.qrreader
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -12,23 +14,33 @@ import android.graphics.BitmapFactory
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.net.Uri
+import android.net.wifi.WifiNetworkSuggestion
 import android.os.Build
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.provider.ContactsContract
 import android.provider.Settings as SystemSettings
 import android.util.Log
 import android.util.Size
+import android.view.GestureDetector
+import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.annotation.RequiresApi
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.TooltipCompat
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.core.resolutionselector.ResolutionSelector
@@ -46,6 +58,13 @@ import java.util.concurrent.Executors
 
 private const val TAG = "MainActivity"
 
+/** Main button of the result sheet: text, icon and what it does. */
+private class MainAction(
+    @StringRes val label: Int,
+    @DrawableRes val icon: Int,
+    val run: () -> Unit
+)
+
 /**
  * Single screen: live camera + QR code reading with ZXing.
  *
@@ -61,6 +80,7 @@ class MainActivity : AppCompatActivity() {
     private var cameraProvider: ProcessCameraProvider? = null
     private var camera: Camera? = null
     private var currentResult: String? = null
+    private var currentContent: QrContent? = null
     private var torchOn = false
     private var linearZoom = 0f
     private var toneGenerator: ToneGenerator? = null
@@ -76,6 +96,14 @@ class MainActivity : AppCompatActivity() {
             val text = result.data?.getStringExtra(HistoryActivity.EXTRA_TEXT)
             if (result.resultCode == RESULT_OK && text != null) {
                 showFromHistory(text)
+            }
+        }
+
+    /** System "Save network?" dialog (Android 11+): answers whether it was saved. */
+    private val wifiLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                Toast.makeText(this, R.string.wifi_saved, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -143,8 +171,25 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         )
-        binding.previewView.setOnTouchListener { _, event ->
+        // Tap to focus (and expose) on that point. A pinch is not a tap.
+        var multiTouch = false
+        val tapDetector = GestureDetector(
+            this,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onSingleTapUp(e: MotionEvent): Boolean {
+                    if (!multiTouch) focusAt(e.x, e.y)
+                    return true
+                }
+            }
+        )
+        binding.previewView.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> multiTouch = false
+                MotionEvent.ACTION_POINTER_DOWN -> multiTouch = true
+                MotionEvent.ACTION_UP -> if (!multiTouch) view.performClick()
+            }
             zoomDetector.onTouchEvent(event)
+            tapDetector.onTouchEvent(event)
             true
         }
 
@@ -343,39 +388,55 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showResult(text: String) {
-        binding.resultText.text = text
+        val content = QrContent.parse(text)
+        currentContent = content
+        binding.resultText.text = content.details(this)
         binding.resultText.scrollTo(0, 0)
-        val isLink = LinkSafety.isLink(text)
-        // Only a link with no ambiguities can be opened (see LinkSafety); the
-        // domain is shown in ASCII so it cannot impersonate another one.
-        val domain = LinkSafety.safeDomain(text)
-        val isUrl = domain != null
 
-        // Header: code type and, if it is a link, its domain.
-        binding.resultTitle.setText(if (isLink) R.string.type_link else R.string.type_text)
-        binding.resultIcon.setImageResource(
-            if (isLink) R.drawable.ic_link else R.drawable.ic_text
-        )
+        // Header: code type and, for links, the domain. Only a link with no
+        // ambiguities can be opened (see LinkSafety); the domain is shown in
+        // ASCII so it cannot impersonate another one.
+        binding.resultTitle.setText(content.titleRes)
+        binding.resultIcon.setImageResource(content.iconRes)
         val subtitle = when {
-            domain != null -> domain
-            isLink -> getString(R.string.suspicious_link)
+            content is QrContent.Link -> content.domain ?: getString(R.string.suspicious_link)
+            content is QrContent.Phone && !content.dialable -> getString(R.string.phone_service_code)
             else -> null
         }
         binding.resultSubtitle.text = subtitle ?: ""
         binding.resultSubtitle.isVisible = subtitle != null
 
-        // Main action (large button): "Open" if it is a safe link; otherwise
-        // "Copy". With "Copy" as the main action, the copy icon is redundant.
-        binding.buttonCopy.isVisible = isUrl
-        if (isUrl) {
-            binding.buttonOpen.setText(R.string.open)
-            binding.buttonOpen.setIconResource(R.drawable.ic_open)
-            binding.buttonOpen.setOnClickListener { confirmOpenUrl() }
-        } else {
-            binding.buttonOpen.setText(R.string.copy)
-            binding.buttonOpen.setIconResource(R.drawable.ic_copy)
-            binding.buttonOpen.setOnClickListener { copyResult() }
+        // Main action (large button), depending on the content; "Copy" when
+        // there is nothing else to do. With "Copy" as the main action, the
+        // copy icon is redundant.
+        val main: MainAction? = when (content) {
+            is QrContent.Link -> if (content.domain == null) null else
+                MainAction(R.string.open, R.drawable.ic_open) { confirmOpenUrl(content) }
+            is QrContent.Wifi ->
+                MainAction(R.string.action_connect, R.drawable.ic_wifi) { connectWifi(content) }
+            is QrContent.Contact ->
+                MainAction(R.string.action_add_contact, R.drawable.ic_contact) { addContact(content) }
+            is QrContent.Phone -> if (!content.dialable) null else
+                MainAction(R.string.action_call, R.drawable.ic_phone) { dial(content) }
+            is QrContent.Email ->
+                MainAction(R.string.action_write_email, R.drawable.ic_email) { writeEmail(content) }
+            is QrContent.Sms ->
+                MainAction(R.string.action_write_sms, R.drawable.ic_sms) { writeSms(content) }
+            is QrContent.Location ->
+                MainAction(R.string.action_open_map, R.drawable.ic_location) { openMap(content) }
+            is QrContent.Text -> null
         }
+        val action = main ?: MainAction(R.string.copy, R.drawable.ic_copy) { copyResult() }
+        binding.buttonOpen.setText(action.label)
+        binding.buttonOpen.setIconResource(action.icon)
+        binding.buttonOpen.setOnClickListener { action.run() }
+        binding.buttonCopy.isVisible = main != null
+        // For a Wi-Fi network, the useful thing to copy is the password.
+        val copyLabel = getString(
+            if (content is QrContent.Wifi && content.password != null) R.string.copy_password else R.string.copy
+        )
+        binding.buttonCopy.contentDescription = copyLabel
+        TooltipCompat.setTooltipText(binding.buttonCopy, copyLabel)
 
         binding.bottomContainer.isVisible = false
         binding.scrim.isVisible = true
@@ -384,11 +445,12 @@ class MainActivity : AppCompatActivity() {
         // (API marked as deprecated since 33, but still the reliable way to
         // make the announcement on every supported version.)
         @Suppress("DEPRECATION")
-        binding.resultText.announceForAccessibility(text)
+        binding.resultText.announceForAccessibility(binding.resultText.text)
     }
 
     private fun resumeScanning() {
         currentResult = null
+        currentContent = null
         binding.resultPanel.isVisible = false
         binding.scrim.isVisible = false
         if (!hasCameraPermission()) {
@@ -510,16 +572,37 @@ class MainActivity : AppCompatActivity() {
 
     // ----- Actions on the result -----
 
+    /** Copies what is shown; for a Wi-Fi network, its password. */
     private fun copyResult() {
-        val text = currentResult ?: return
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.clipboard_label), text))
-        Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
+        val content = currentContent ?: return
+        val password = (content as? QrContent.Wifi)?.password
+        if (password != null) {
+            copyToClipboard(password, sensitive = true)
+            Toast.makeText(this, R.string.password_copied, Toast.LENGTH_SHORT).show()
+        } else {
+            copyToClipboard(content.details(this))
+            Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
+        }
     }
 
-    private fun confirmOpenUrl() {
-        val text = currentResult ?: return
-        val domain = LinkSafety.safeDomain(text) ?: return
+    /**
+     * [sensitive] hides the text from the clipboard preview that Android 13+
+     * shows on screen (passwords).
+     */
+    private fun copyToClipboard(text: String, sensitive: Boolean = false) {
+        val clip = ClipData.newPlainText(getString(R.string.clipboard_label), text)
+        if (sensitive) {
+            clip.description.extras = PersistableBundle().apply {
+                // ClipDescription.EXTRA_IS_SENSITIVE (API 33); older versions ignore it.
+                putBoolean("android.content.extra.IS_SENSITIVE", true)
+            }
+        }
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(clip)
+    }
+
+    private fun confirmOpenUrl(link: QrContent.Link) {
+        val domain = link.domain ?: return
         var message = getString(R.string.open_dialog_message, domain)
         if (LinkSafety.isInternationalized(domain)) {
             message += "\n\n" + getString(R.string.internationalized_domain_warning)
@@ -527,9 +610,140 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.open_dialog_title)
             .setMessage(message)
-            .setPositiveButton(R.string.open) { _, _ -> openUrl(text) }
+            .setPositiveButton(R.string.open) { _, _ -> openUrl(link.url) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    // ----- Actions for each kind of content -----
+    // They only hand the data to another app (dialer, mail, messages, maps,
+    // contacts, Wi-Fi settings), where the user confirms: this app needs no
+    // extra permissions and sends nothing by itself.
+
+    /**
+     * Android 11+: the system "Save network?" dialog, which needs no
+     * permission. Older versions, or networks an app cannot save (WEP,
+     * corporate): the password is copied and the Wi-Fi settings opened.
+     */
+    private fun connectWifi(wifi: QrContent.Wifi) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val suggestion = wifiSuggestion(wifi)
+            if (suggestion != null) {
+                try {
+                    wifiLauncher.launch(
+                        Intent(SystemSettings.ACTION_WIFI_ADD_NETWORKS)
+                            .putParcelableArrayListExtra(
+                                SystemSettings.EXTRA_WIFI_NETWORK_LIST, arrayListOf(suggestion)
+                            )
+                    )
+                    return
+                } catch (e: ActivityNotFoundException) {
+                    Log.w(TAG, "No screen to add Wi-Fi networks", e)
+                }
+            }
+        }
+        if (wifi.password != null) {
+            copyToClipboard(wifi.password, sensitive = true)
+            Toast.makeText(
+                this, getString(R.string.wifi_paste_password, wifi.ssid), Toast.LENGTH_LONG
+            ).show()
+        } else {
+            Toast.makeText(
+                this, getString(R.string.wifi_choose_network, wifi.ssid), Toast.LENGTH_LONG
+            ).show()
+        }
+        launch(Intent(SystemSettings.ACTION_WIFI_SETTINGS))
+    }
+
+    /** The network for the system dialog, or null if it cannot be described there. */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun wifiSuggestion(wifi: QrContent.Wifi): WifiNetworkSuggestion? {
+        val builder = WifiNetworkSuggestion.Builder().setSsid(wifi.ssid)
+        return try {
+            when (wifi.security) {
+                WifiSecurity.OPEN -> Unit
+                WifiSecurity.WPA -> builder.setWpa2Passphrase(wifi.password ?: return null)
+                WifiSecurity.WPA3 -> builder.setWpa3Passphrase(wifi.password ?: return null)
+                else -> return null
+            }
+            if (wifi.hidden) builder.setIsHiddenSsid(true)
+            builder.build()
+        } catch (e: IllegalArgumentException) {
+            // Name or password Android does not accept (length, characters).
+            Log.w(TAG, "Wi-Fi network not valid for the system dialog", e)
+            null
+        }
+    }
+
+    /** Opens the contacts app with the form filled in; the user saves it. */
+    private fun addContact(contact: QrContent.Contact) {
+        val intent = Intent(ContactsContract.Intents.Insert.ACTION).apply {
+            type = ContactsContract.RawContacts.CONTENT_TYPE
+            contact.name?.let { putExtra(ContactsContract.Intents.Insert.NAME, it) }
+            contact.organization?.let { putExtra(ContactsContract.Intents.Insert.COMPANY, it) }
+            contact.jobTitle?.let { putExtra(ContactsContract.Intents.Insert.JOB_TITLE, it) }
+            contact.note?.let { putExtra(ContactsContract.Intents.Insert.NOTES, it) }
+            contact.addresses.firstOrNull()?.let { putExtra(ContactsContract.Intents.Insert.POSTAL, it) }
+            val phoneKeys = listOf(
+                ContactsContract.Intents.Insert.PHONE,
+                ContactsContract.Intents.Insert.SECONDARY_PHONE,
+                ContactsContract.Intents.Insert.TERTIARY_PHONE
+            )
+            contact.phones.zip(phoneKeys).forEach { (phone, key) -> putExtra(key, phone) }
+            val emailKeys = listOf(
+                ContactsContract.Intents.Insert.EMAIL,
+                ContactsContract.Intents.Insert.SECONDARY_EMAIL,
+                ContactsContract.Intents.Insert.TERTIARY_EMAIL
+            )
+            contact.emails.zip(emailKeys).forEach { (email, key) -> putExtra(key, email) }
+            if (contact.websites.isNotEmpty()) {
+                val websites = ArrayList(contact.websites.map { url ->
+                    ContentValues().apply {
+                        put(
+                            ContactsContract.Data.MIMETYPE,
+                            ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE
+                        )
+                        put(ContactsContract.CommonDataKinds.Website.URL, url)
+                    }
+                })
+                putParcelableArrayListExtra(ContactsContract.Intents.Insert.DATA, websites)
+            }
+        }
+        launch(intent)
+    }
+
+    /** Dialer with the number typed in: the user presses call (no permission needed). */
+    private fun dial(phone: QrContent.Phone) {
+        launch(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone.number, null)))
+    }
+
+    private fun writeEmail(email: QrContent.Email) {
+        launch(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+            putExtra(Intent.EXTRA_EMAIL, email.to.toTypedArray())
+            email.subject?.let { putExtra(Intent.EXTRA_SUBJECT, it) }
+            email.body?.let { putExtra(Intent.EXTRA_TEXT, it) }
+        })
+    }
+
+    /** Messages app with the text written: the user presses send. */
+    private fun writeSms(sms: QrContent.Sms) {
+        launch(
+            Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", sms.numbers.joinToString(";"), null))
+                .apply { sms.body?.let { putExtra("sms_body", it) } }
+        )
+    }
+
+    private fun openMap(location: QrContent.Location) {
+        launch(Intent(Intent.ACTION_VIEW, Uri.parse(location.geoUri)))
+    }
+
+    /** Opens another app, or says there is none for it. */
+    private fun launch(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.no_app_to_open, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun openUrl(url: String) {
@@ -537,7 +751,7 @@ class MainActivity : AppCompatActivity() {
         try {
             // BROWSABLE: only apps prepared to open web links.
             startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse(LinkSafety.trimEnds(url)))
+                Intent(Intent.ACTION_VIEW, Uri.parse(LinkSafety.linkUrl(url)))
                     .addCategory(Intent.CATEGORY_BROWSABLE)
             )
         } catch (_: Exception) {
@@ -546,7 +760,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun shareResult() {
-        val text = currentResult ?: return
+        val text = currentContent?.details(this) ?: return
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, text)
@@ -555,6 +769,39 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent.createChooser(intent, getString(R.string.share)))
         } catch (_: Exception) {
             Toast.makeText(this, R.string.no_app_to_open, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
+     * Focuses and sets the exposure on the tapped point; after a few seconds
+     * CameraX returns to continuous autofocus. Fixed-focus cameras (some old
+     * or cheap phones) do not support it: then nothing happens.
+     */
+    private fun focusAt(x: Float, y: Float) {
+        val cam = camera ?: return
+        val point = binding.previewView.meteringPointFactory.createPoint(x, y)
+        val action = FocusMeteringAction.Builder(
+            point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE
+        ).build()
+        if (!cam.cameraInfo.isFocusMeteringSupported(action)) return
+        cam.cameraControl.startFocusAndMetering(action)
+        showFocusRing(x, y)
+    }
+
+    /** Brief ring on the tapped point, so the user knows the tap was noticed. */
+    private fun showFocusRing(x: Float, y: Float) {
+        val ring = binding.focusRing
+        val half = 32 * resources.displayMetrics.density
+        ring.animate().cancel()
+        ring.translationX = x - half
+        ring.translationY = y - half
+        ring.alpha = 1f
+        ring.scaleX = 1.3f
+        ring.scaleY = 1.3f
+        ring.isVisible = true
+        ring.animate().scaleX(1f).scaleY(1f).setDuration(200).withEndAction {
+            ring.animate().alpha(0f).setStartDelay(700).setDuration(300)
+                .withEndAction { ring.isVisible = false }
         }
     }
 

@@ -64,4 +64,30 @@
     <string name="about">Informazioni</string>
     <string name="about_text">Lettore QR è un\'applicazione gratuita e senza pubblicità. Funziona senza Internet: tutto ciò che scansioni viene elaborato sul tuo telefono e non lo lascia mai.\n\nAutore: ZiraCode\nSito web: https://ziracode.github.io</string>
     <string name="version">Versione %1$s</string>
+    <!-- Content types -->
+    <string name="type_wifi">Rete Wi-Fi</string>
+    <string name="type_contact">Contatto</string>
+    <string name="type_phone">Numero di telefono</string>
+    <string name="type_email">Email</string>
+    <string name="type_sms">SMS</string>
+    <string name="type_location">Posizione</string>
+    <!-- Actions on the result -->
+    <string name="action_connect">Connetti</string>
+    <string name="action_add_contact">Aggiungi contatto</string>
+    <string name="action_call">Chiama</string>
+    <string name="action_write_email">Scrivi email</string>
+    <string name="action_write_sms">Scrivi messaggio</string>
+    <string name="action_open_map">Apri mappa</string>
+    <string name="copy_password">Copia password</string>
+    <string name="password_copied">Password copiata</string>
+    <!-- Result details -->
+    <string name="wifi_password">Password: %1$s</string>
+    <string name="wifi_open_network">Rete aperta, senza password</string>
+    <string name="wifi_hidden_network">Rete nascosta</string>
+    <string name="email_subject">Oggetto: %1$s</string>
+    <string name="phone_service_code">Codice di servizio: non si può comporre da qui</string>
+    <!-- Wi-Fi -->
+    <string name="wifi_saved">Rete Wi-Fi salvata</string>
+    <string name="wifi_paste_password">Password copiata. Scegli «%1$s» nelle impostazioni Wi-Fi e incollala.</string>
+    <string name="wifi_choose_network">Scegli «%1$s» nelle impostazioni Wi-Fi.</string>
 </resources>
