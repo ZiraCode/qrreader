@@ -1,0 +1,4 @@
+<resources>
+    <!-- Launcher name of the debug build (not translated: development only) -->
+    <string name="app_name_debug" translatable="false">QR debug</string>
+</resources>

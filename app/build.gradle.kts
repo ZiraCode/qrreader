@@ -47,11 +47,17 @@ android {
         applicationId = "com.ziracode.qrreader"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     buildTypes {
+        // Own package: the debug build installs next to the Play version
+        // (signed with another key) instead of having to replace it.
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
